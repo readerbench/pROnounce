@@ -138,3 +138,5 @@ pyvenv.cfg
 pip-selfcheck.json
 
 dataset
+*.sif
+*.out

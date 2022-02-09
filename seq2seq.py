@@ -3,11 +3,8 @@ from typing import List
 
 import numpy as np
 import tensorflow as tf
-from dp.model.model import load_checkpoint
 from tensorflow.keras.layers import (LSTM, Bidirectional, Dense, Embedding,
                                      Input, LSTMCell, Masking, Attention, Concatenate, TimeDistributed)
-
-from text_transform import TextTransform
 
 
 def pad(features: List[np.ndarray], maxsize=128) -> np.ndarray:
@@ -33,9 +30,7 @@ def build_model(num_features, num_tokens, cell_size=32):
     decoder_outputs = LSTM(cell_size, return_sequences=True)(decoder_embedding, initial_state=[enc_h, enc_c])
     queries = TimeDistributed(Dense(cell_size, use_bias=False))(decoder_outputs)
     decoder_mask = tf.not_equal(decoder_inputs, tf.zeros_like(decoder_inputs))
-    print(decoder_mask)
     encoder_mask = tf.reduce_all(tf.not_equal(encoder_inputs, tf.zeros_like(encoder_inputs)), axis=-1)
-    print(encoder_mask)
     context = Attention()(
         [queries, encoder_outputs],
         mask=[decoder_mask, encoder_mask])
@@ -75,16 +70,15 @@ if __name__ == "__main__":
         output_signature=(
             (tf.TensorSpec(shape=(encoder_steps, 128), dtype=tf.float32), tf.TensorSpec(shape=(decoder_steps-1,), dtype=tf.int32)), 
             tf.TensorSpec(shape=(decoder_steps-1,), dtype=tf.int32)))
-    train_dataset = train_dataset.shuffle(1000).batch(32)
+    train_dataset = train_dataset.shuffle(1000).batch(128)
     test_dataset = tf.data.Dataset.from_generator(
         dataset_generator(x[:10000], y[:10000]),
         output_signature=(
             (tf.TensorSpec(shape=(encoder_steps, 128), dtype=tf.float32), tf.TensorSpec(shape=(decoder_steps-1,), dtype=tf.int32)), 
             tf.TensorSpec(shape=(decoder_steps-1,), dtype=tf.int32)))
-    test_dataset = test_dataset.batch(32)
+    test_dataset = test_dataset.batch(128)
 
-    model = build_model(x[0].shape[-1], len(phoneme_symbols) + 1, cell_size=32)
+    model = build_model(x[0].shape[-1], len(phoneme_symbols) + 1, cell_size=128)
     model.summary()
     model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=["accuracy"])
-    model.fit(
-        x=train_dataset, epochs=20, validation_data=test_dataset)
+    model.fit(x=train_dataset, epochs=20, validation_data=test_dataset, verbose=2)
