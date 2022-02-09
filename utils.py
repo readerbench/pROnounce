@@ -5,7 +5,7 @@ import torch
 import torchaudio
 from IPython.display import Audio, display
 
-SAMPLE_WAV_SPEECH_PATH = "/opt/danungureanu/shared-kaldi-run/figurina.wav"
+SAMPLE_WAV_SPEECH_PATH = "dataset/figurina.wav"
 """
 Example of .WAV file recording of word "figurina"
 """

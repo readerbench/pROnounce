@@ -20,17 +20,17 @@ logging.basicConfig(level=logging.DEBUG)
 
 LANG = "ro_RO"
 
-BEST_PHONEMIZER_PATH = "/opt/danungureanu/phoneme-tools/g2p/checkpoints/best_model.pt"
+BEST_PHONEMIZER_PATH = "dataset/phoneme-tools/g2p/checkpoints/best_model.pt"
 """
 Pre-trained DeepPhonemizer model
 """
 
-INPUTS_PATH = "/opt/danungureanu/all-data/speech/inputs-one-word.csv"
+INPUTS_PATH = "dataset/all-data/speech/inputs-one-word.csv"
 """
 CSV file with "path" (relative to ROOT_PATH, see below) and "transcript" columns
 """
 
-ROOT_PATH = "/opt/danungureanu/all-data/speech"
+ROOT_PATH = "dataset/all-data/speech"
 """
 Path to where all recordings are stored
 """
@@ -70,3 +70,7 @@ inputs = list(preprocessor(inputs, lang=LANG))
 
 print(len(inputs))
 print(inputs[0])
+
+import pickle
+with open("dataset/features.pkl", "wb") as f:
+  pickle.dump(inputs, f)

@@ -1,0 +1,11 @@
+Bootstrap: docker
+From: tensorflow/tensorflow:2.7.1-gpu
+
+%post
+    
+%environment
+    export CUDA_VISIBLE_DEVICES=0
+    export TF_FORCE_GPU_ALLOW_GROWTH=true
+
+%runscript
+    python seq2seq.py
