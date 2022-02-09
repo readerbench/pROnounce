@@ -4,7 +4,7 @@ from typing import List
 import numpy as np
 import tensorflow as tf
 from tensorflow.keras.layers import (LSTM, Bidirectional, Dense, Embedding,
-                                     Input, LSTMCell, Masking, Attention, Concatenate, TimeDistributed)
+                                     Input, LSTMCell, Masking, Attention, Concatenate, TimeDistributed, Conv1D)
 
 
 def pad(features: List[np.ndarray], maxsize=128) -> np.ndarray:
@@ -21,7 +21,8 @@ def pad(features: List[np.ndarray], maxsize=128) -> np.ndarray:
 
 def build_model(num_features, num_tokens, cell_size=32):
     encoder_inputs = Input(shape=(None, num_features))
-    masked_inputs = Masking()(encoder_inputs)
+    cnn = Conv1D(cell_size, 8, strides=2, padding="same", use_bias=False, activation="tanh")(encoder_inputs)
+    masked_inputs = Masking()(cnn)
     encoder = LSTM(cell_size, return_sequences=True, return_state=True)
     encoder_outputs, enc_h, enc_c = encoder(masked_inputs)
 
@@ -30,12 +31,12 @@ def build_model(num_features, num_tokens, cell_size=32):
     decoder_outputs = LSTM(cell_size, return_sequences=True)(decoder_embedding, initial_state=[enc_h, enc_c])
     queries = TimeDistributed(Dense(cell_size, use_bias=False))(decoder_outputs)
     decoder_mask = tf.not_equal(decoder_inputs, tf.zeros_like(decoder_inputs))
-    encoder_mask = tf.reduce_all(tf.not_equal(encoder_inputs, tf.zeros_like(encoder_inputs)), axis=-1)
+    encoder_mask = tf.reduce_all(tf.not_equal(cnn, tf.zeros_like(cnn)), axis=-1)
     context = Attention()(
         [queries, encoder_outputs],
         mask=[decoder_mask, encoder_mask])
     concat = Concatenate(axis=-1)([decoder_outputs, context])
-    hidden = TimeDistributed(Dense(32, activation="relu"))(concat)
+    hidden = TimeDistributed(Dense(64, activation="relu"))(concat)
     output = TimeDistributed(Dense(num_tokens, activation="softmax"))(hidden)
     model = tf.keras.Model([encoder_inputs, decoder_inputs], output)
     return model
@@ -79,6 +80,6 @@ if __name__ == "__main__":
     test_dataset = test_dataset.batch(128)
 
     model = build_model(x[0].shape[-1], len(phoneme_symbols) + 1, cell_size=128)
-    model.summary()
+    # model.summary()
     model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=["accuracy"])
-    model.fit(x=train_dataset, epochs=20, validation_data=test_dataset, verbose=2)
+    model.fit(x=train_dataset, epochs=50, validation_data=test_dataset, verbose=2)
