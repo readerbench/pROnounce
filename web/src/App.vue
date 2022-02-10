@@ -1,27 +1,28 @@
 <template>
   <!-- header -->
-  <div class="logo header">
-    <span class="logo-default ms-3 me-1">p</span>
-    <span class="logo-highlight-1">R</span>
-    <span class="logo-highlight-2 me-1">O</span>
-    <span class="logo-default">nounce</span>
+  <div>
+    <div class="logo header">
+      <span class="logo-default ms-3 me-1">p</span>
+      <span class="logo-highlight-1">R</span>
+      <span class="logo-highlight-2 me-1">O</span>
+      <span class="logo-default">nounce</span>
+    </div>
+    <router-view></router-view>
   </div>
-  <router-view></router-view>
 </template>
 
 <script>
-
 
 export default {
   name: "App",
   methods: {
     showFirstPage() {
-      this.$router.push('/');
-    }
+      this.$router.push("/");
+    },
   },
-  mounted: function() {
+  mounted: function () {
     this.showFirstPage();
-  }
+  },
 };
 </script>
 
@@ -40,7 +41,7 @@ export default {
 
 body {
   margin: 0px;
-  background-image: url(./assets/background/background.jpeg);
+  /* background-image: url(./assets/background/background.jpeg); */
   background-repeat: no-repeat;
   background-size: cover;
   background-color: #205220;

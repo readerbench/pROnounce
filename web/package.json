@@ -15,7 +15,10 @@
     "idle-js": "^1.2.0",
     "vue": "^3.0.0",
     "vue-axios": "^3.4.0",
-    "vue-router": "^4.0.12"
+    "vue-i18n": "^9.1.9",
+    "vue-router": "^4.0.12",
+    "vue-star-rating": "^2.1.0",
+    "vue3-country-region-select": "^1.0.0"
   },
   "devDependencies": {
     "@vue/cli-plugin-babel": "~4.5.0",

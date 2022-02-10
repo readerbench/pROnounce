@@ -121,17 +121,36 @@
           </div>
         </div>
       </div>
+      <div class="col"></div>
     </div>
+
+    <permission-modal
+      :class="{
+        'd-flex': isPermissionModalVisible,
+        'd-none': !isPermissionModalVisible,
+      }"
+      @close="closePermissionModal"
+    ></permission-modal>
+    <feedback-modal
+      :class="{
+        'd-flex': isFeedbackModalVisible,
+        'd-none': !isFeedbackModalVisible,
+      }"
+      @close="closeFeedbackModal"
+      @update="updateFeedback"
+    ></feedback-modal>
   </div>
 </template>
 
 <script>
-
 import IdleJs from "idle-js";
+import PermissionModal from "./modals/PermissionModal.vue";
+import FeedbackModal from "./modals/FeedbackModal.vue";
 
 export default {
   name: "Game",
   props: [],
+  components: { PermissionModal, FeedbackModal },
   data: function () {
     return {
       score: 0,
@@ -313,12 +332,14 @@ export default {
       recordingFinished: false,
       recordingInProgress: false,
       recordingChunks: [],
-      idle: null
+      idle: null,
+      canSave: false,
+      isPermissionModalVisible: false,
+      isFeedbackModalVisible: false,
     };
   },
   methods: {
-   
-    deselectAllWords: function() {
+    deselectAllWords: function () {
       for (let level of this.levels) {
         for (let word of level.words) {
           word.selected = false;
@@ -333,6 +354,8 @@ export default {
       currentWord.selected = true;
       // save the current word
       this.selectedWord = currentWord;
+
+      this.showFeedbackWindow();
     },
 
     selectNextWord: function () {
@@ -351,10 +374,11 @@ export default {
           }
         }
       }
+
+      this.showFeedbackWindow();
     },
 
     restartGame: function () {
-      
       for (let level of this.levels) {
         for (let word of level.words) {
           word.selected = false;
@@ -410,13 +434,13 @@ export default {
       const extension = blob.type.split(/[/;]/)[1];
       formData.append("file", blob, `file.${extension}`);
       formData.append("word", this.selectedWord.wordRo);
+      formData.append("save", this.canSave);
 
       this.axios
         .post("http://141.85.232.72:5000/decode", formData)
         .then((data) => {
           // display score and
           // animate ball
-          // move to next word
 
           this.selectedWord.score = 10;
           this.selectNextWord();
@@ -428,28 +452,56 @@ export default {
         });
     },
 
-    onUserIdle: function() {
+    onUserIdle: function () {
       console.log("idle " + window.location.href);
       this.$router.push("/");
     },
 
-    onUserActive: function() {
+    onUserActive: function () {
       console.log("active " + window.location.href);
       this.idle.reset();
+    },
+
+    closePermissionModal: function () {
+      this.isPermissionModalVisible = false;
+    },
+
+    showPermissionsModal: function () {
+      this.isPermissionModalVisible = true;
+    },
+
+    closeFeedbackModal: function () {
+      this.isFeedbackModalVisible = false;
+    },
+
+    showFeedbackWindow: function () {
+      if (this.selectedWord.id == 15) {
+        this.isFeedbackModalVisible = true;
+      }
+    },
+
+    updateFeedback: function(data) {
+      console.log(data);
+      // TODO: send to server data + unique id (uuid)
     }
   },
-  mounted: function() {
+  created: function () {
+    console.log("created");
+    this.canSave = false;
+    this.showPermissionsModal();
+  },
+  mounted: function () {
     this.idle = new IdleJs({
-      idle: 600000, // 10 minutes
+      idle: 60000, // 10 minutes
       onIdle: this.onUserIdle,
-      onActive: this.onUserActive
+      onActive: this.onUserActive,
     });
     this.idle.start();
   },
-  beforeUnmount: function() {
+  beforeUnmount: function () {
     this.idle.stop();
     this.idle = null;
-  }
+  },
 };
 </script>
 
