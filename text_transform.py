@@ -15,10 +15,10 @@ class TextTransform:
         """
         Use a label map and convert a label sequence to an integer sequence
         """
-        return map(lambda label: self.label_map[label], labels)
-
+        return [self.label_map[label] for label in labels]
+        
     def int_to_str(self, ints):
         """
         Use a integer map and convert an integer sequence to a label sequence
         """
-        return map(lambda index: self.index_map[index], ints)
+        return [self.index_map[index] for index in ints]

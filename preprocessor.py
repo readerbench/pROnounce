@@ -25,7 +25,7 @@ class Preprocessor():
         )
 
         # Words to phonemes
-        model, checkpoint = load_checkpoint(phonemes_model_path, device='cuda')
+        model, checkpoint = load_checkpoint(phonemes_model_path, device='cpu')
         preprocessor = checkpoint["preprocessor"]
         self.phonemes_predictor = Predictor(model=model, preprocessor=preprocessor)
 
@@ -44,17 +44,20 @@ class Preprocessor():
 
         logging.debug("Preprocessing audio and text")
         for (audio_path, transcript), phonemes_prediction in zip(inputs, phonemes_predictions):
-            waveform, sample_rate = torchaudio.load(audio_path)
-            if not sample_rate in self.resamplers:
-                self.resamplers[sample_rate] = torchaudio.transforms.Resample(sample_rate, self.target_sample_rate, dtype=waveform.dtype)
-            waveform, sample_rate = self.resamplers[sample_rate](waveform), self.target_sample_rate
+            try:
+                waveform, sample_rate = torchaudio.load(audio_path)
+                if not sample_rate in self.resamplers:
+                    self.resamplers[sample_rate] = torchaudio.transforms.Resample(sample_rate, self.target_sample_rate, dtype=waveform.dtype)
+                waveform, sample_rate = self.resamplers[sample_rate](waveform), self.target_sample_rate
 
-            yield {
-                "audio_path": audio_path,
-                "transcript": transcript,
-                "phonemes": phonemes_prediction.phoneme_tokens[1:-1],
-                "phonemes_int": self.text_transformer.str_to_int(phonemes_prediction.phoneme_tokens[1:-1]),
-                "waveform": waveform,
-                "sample_rate": sample_rate,
-                "mel_spectrogram": self.mel_spectrogramer(waveform),
-            }
+                yield {
+                    "audio_path": audio_path,
+                    "transcript": transcript,
+                    "phonemes": phonemes_prediction.phoneme_tokens,
+                    # "phonemes_int": self.text_transformer.str_to_int(phonemes_prediction.phoneme_tokens[1:-1]),
+                    "waveform": waveform.numpy(),
+                    "sample_rate": sample_rate,
+                    "mel_spectrogram": self.mel_spectrogramer(waveform).numpy(),
+                }
+            except:
+                print(audio_path)
