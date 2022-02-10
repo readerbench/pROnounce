@@ -93,7 +93,10 @@
     <div class="row">
       <div class="col"></div>
       <div class="d-grid col-5">
-        <button class="btn btn-warning text-white btn-xlarge" v-on:click="playGame">
+        <button
+          class="btn btn-warning text-white btn-xlarge"
+          v-on:click="playGame"
+        >
           Begin Journey
         </button>
       </div>
@@ -103,13 +106,14 @@
 </template>
 
 <script>
+
 export default {
   name: "LandingPage",
   props: [],
   methods: {
-      playGame: function() {
-          this.$router.push('/play')
-      }
+    playGame: function () {
+      this.$router.push("/play");
+    }
   }
 };
 </script>
