@@ -1,6 +1,6 @@
 <template>
   <div
-    class="h-auto w-auto pr-modal-backdrop bg-dark bg-opacity-10 d-flex justify-content-center align-items-center"
+    class="h-auto w-auto pr-modal-backdrop bg-dark bg-opacity-75 d-flex justify-content-center align-items-center"
   >
     <div
       class="bg-light d-flex flex-column pr-modal overflow-hidden"
