@@ -140,3 +140,4 @@ pip-selfcheck.json
 dataset
 *.sif
 *.out
+models
