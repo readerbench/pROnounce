@@ -137,6 +137,15 @@ pyvenv.cfg
 .venv
 pip-selfcheck.json
 
+# web
+web/node_modules
+web/dist
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*
+web/pnpm-debug.log*
+web/.vscode
+
 dataset
 *.sif
 *.out
