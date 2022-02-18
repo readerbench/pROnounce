@@ -437,7 +437,7 @@ export default {
       formData.append("save", this.canSave);
 
       this.axios
-        .post("http://141.85.232.72:5000/decode", formData)
+        .post("/decode", formData)
         .then((data) => {
           // display score and
           // animate ball
