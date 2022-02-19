@@ -2,10 +2,9 @@ Bootstrap: docker
 From: tensorflow/tensorflow:2.7.1-gpu
 
 %post
-    python -m pip install -r requirements.txt
+    python -m pip install torchaudio
 %environment
-    export CUDA_VISIBLE_DEVICES=0
     export TF_FORCE_GPU_ALLOW_GROWTH=true
 
 %runscript
-    python seq2seq.py
+    # python ctc_model.py
