@@ -282,12 +282,12 @@ def train():
     #     model(entry[0])
     #     break
 
-def predict(model: tf.keras.Model, spectrogram: np.ndarray, target: np.ndarray) -> float:
+def predict(model: tf.keras.Model, spectrogram: np.ndarray, target: np.ndarray) -> List[float]:
     spectrogram = np.expand_dims(spectrogram, axis=0)
     target = np.expand_dims(target, axis=0)
     logits = model([spectrogram, target[:, :-1]])
-    for i, f in enumerate(target[0, 1:]):
-        print(phoneme_symbols[f - 1], float(logits[0][i, f]))
+    result = [float(logits[0][i, f]) for i, f in enumerate(target[0, 1:-1])]
+    return result
         
 
 if __name__ == "__main__":
