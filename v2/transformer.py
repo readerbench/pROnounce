@@ -287,6 +287,9 @@ def predict(model: tf.keras.Model, spectrogram: np.ndarray, target: np.ndarray) 
     target = np.expand_dims(target, axis=0)
     logits = model([spectrogram, target[:, :-1]])
     result = [float(logits[0][i, f]) for i, f in enumerate(target[0, 1:-1])]
+    best = tf.argmax(logits[0], axis=-1).numpy()
+    for b in best:
+        print(phoneme_symbols[b-1])
     return result
         
 
