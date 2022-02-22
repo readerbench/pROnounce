@@ -283,13 +283,28 @@ def train():
     #     break
 
 def predict(model: tf.keras.Model, spectrogram: np.ndarray, target: np.ndarray) -> List[float]:
-    spectrogram = np.expand_dims(spectrogram, axis=0)
+    spectrogram = spectrogram.transpose()
+    spectrogram = spectrogram[~np.all(spectrogram == 0, axis=1)]
+    spectrogram = np.expand_dims(spectrogram.transpose(), axis=0)
     target = np.expand_dims(target, axis=0)
     logits = model([spectrogram, target[:, :-1]])
-    result = [float(logits[0][i, f]) for i, f in enumerate(target[0, 1:-1])]
-    best = tf.argmax(logits[0], axis=-1).numpy()
-    for b in best:
-        print(phoneme_symbols[b-1])
+    probs = [float(logits[0][i, f]) for i, f in enumerate(target[0, 1:-1])]
+    ranks = [
+        len(phoneme_symbols) + 1 - logits[0,i].numpy().argsort().argsort()[target[0,i+1]]
+        for i in range(target.shape[1] - 1)
+    ]
+    best = tf.argmax(logits[0, :-1], axis=-1).numpy()
+    best = [phoneme_symbols[b-1] for b in best]
+    for b, r, p in zip(best, ranks, probs):
+        print(b,r,p)
+    result = []
+    for r, p in zip(ranks, probs):
+        if p > 0.4 or r <= 2:
+            result.append(3)
+        elif p > 0.05 or r <= 4:
+            result.append(2)
+        else:
+            result.append(1)
     return result
         
 
