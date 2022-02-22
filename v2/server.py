@@ -1,5 +1,9 @@
+from io import BytesIO
 import logging
+import os
+import subprocess
 import sys
+from tempfile import NamedTemporaryFile
 
 from flask import Flask, abort, jsonify, request
 from flask_cors import CORS
@@ -34,16 +38,25 @@ def set_logger():
 
 ap = AudioProcessor()
 model = build_model(128, len(phoneme_symbols) + 1, cell_size=256, hidden_size=128)
-model.load_weights("/Users/stefan/Nextcloud/Projects/Pronounce/models/transformer.186-0.021")
+model.load_weights("C:\\Users\\stefan.ruseti\\Nextcloud\\Projects\\Pronounce\\models\\transformer.186-0.021")
     
-@app.route("/upload-book", methods=["POST"])
-def upload_book():
+@app.route("/decode", methods=["POST"])
+def decode():
     if 'file' not in request.files:
         logging.error("Recording not provided\n")
         abort(400)
     recording = request.files['file']
-    spectrogram = ap(recording.stream.read())
-    target = ["<ro_RO>"] + request.data["phonemes"] + ["<end>"]
+    # spectrogram = ap(BytesIO(recording.stream.read()))
+    f = NamedTemporaryFile(mode="wb", delete=False)
+    f.write(recording.stream.read())
+    f.close()
+    wav_f = NamedTemporaryFile(delete=False)
+    wav_f.close()
+    subprocess.run(["C:\\Program Files\\ffmpeg-5.0-essentials_build\\bin\\ffmpeg", "-y", "-i", f.name, "-ar", "16000", "-ac", "1", "-f", "wav", wav_f.name])
+    os.remove(f.name)
+    spectrogram = ap(wav_f.name)
+    os.remove(wav_f.name)
+    target = ["<ro_RO>"] + request.form["phonemes"].split(",") + ["<end>"]
     target = np.array([phoneme_index[f] for f in target])
     scores = predict(model, spectrogram, target)
     result = {
