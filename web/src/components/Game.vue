@@ -542,10 +542,10 @@ export default {
 
       this.axios
         .post("http://localhost:8000/decode", formData)
-        .then((data) => {
+        .then((result) => {
           
-          this.selectedWord.score = data.scores.reduce((partial, current) => partial + current, 0) / data.scores.length;
-          this.selectedWord.phoneticScore = data.scores;
+          this.selectedWord.score = result.data.scores.reduce((partial, current) => partial + current, 0) / result.data.scores.length;
+          this.selectedWord.phoneticScore = result.data.scores;
           this.selectNextWord();
 
           console.log(data);
