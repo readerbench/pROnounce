@@ -1,127 +1,152 @@
 <template>
-  <div class="container content">
-    <div class="row">
-      <!-- content -->
-      <div class="col-3 justify-content-center">
-        <!-- level -->
-        <button class="btn btn-success fs-2 px-4 py-3" v-on:click="restartGame">
-          Restart game
-        </button>
-        <div v-for="level of levels" :key="level.level">
-          <h2
-            class="pr-level my-4 cursor-pointer"
-            v-on:click="level.selected = !level.selected"
+  <div>
+    <div>
+      <div class="row d-flex justify-content-evenly" id="header">
+        <div class="col-2" id="logo">
+          <img
+            class="pr-logo"
+            src="../assets/background/logo-flat-1.png"
+            alt="logo image"
+          />
+          <button
+            id="pr-restart"
+            class="btn btn-wood fs-2 px-4 py-3 mt-1"
+            v-on:click="restartGame"
           >
-            Level {{ level.level }}
-          </h2>
-          <div v-if="level.selected">
-            <!-- word list -->
-            <div
-              class="cursor-pointer"
-              v-for="word of level.words"
-              :key="word.wordRo"
-            >
-              <span
-                class="ms-3 pr-font-big"
-                :class="{
-                  'pr-success': word.score >= 50,
-                  'pr-failure': 0 < word.score < 50,
-                  'pr-not-started': word.score == 0,
-                  'pr-selected': word.selected,
-                }"
-                v-on:click="selectWord(word)"
-              >
-                {{ word.wordRo }}
-              </span>
+            Restart game
+          </button>
+          <div class="mx-4 p-2 pr-container-dark">
+            <div class="text-center p-3 pr-container-paper">
+              <div v-for="level of levels" :key="level.level">
+                <p class="pr-level pr-text-dark cursor-pointer text-center m-0">
+                  Level {{ level.level }}
+                </p>
+                <div>
+                  <!-- word list -->
+                  <div
+                    class="cursor-pointer text-center"
+                    v-for="word of level.words"
+                    :key="word.wordRo"
+                  >
+                    <span
+                      class="pr-font-big p-0"
+                      :class="{
+                        'pr-success': word.score >= 50,
+                        'pr-failure': 0 < word.score < 50,
+                        'pr-not-started': word.score == 0,
+                        'pr-selected': word.selected,
+                      }"
+                      v-on:click="selectWord(word)"
+                    >
+                      {{ word.wordRo }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-8" id="title">
+          <img
+            class="pr-logo"
+            src="../assets/background/wood-header-1.png"
+            alt="logo image"
+          />
+
+          <div class="pr-container-dark p-2">
+            <!-- content -->
+            <div class="pr-container-paper-1">
+              <div class="row text-center mt-3">
+                <div>
+                  <!-- word -->
+                  <span class="pr-text-dark pr-title me-2">{{ selectedWord.wordRo }}</span>
+                  <div
+                    class="d-inline-block mx-4 my-2 pr-bg-dark rounded-circle pr-dot"
+                  ></div>
+                  <!-- phonetic -->
+                  <span class="pr-phonetic pr-text-dark">{{ selectedWord.phonetic }}</span>
+                </div>
+                <div>
+                  <!-- word en -->
+                  <span class="pr-subtitle">{{ selectedWord.wordEn }} - </span>
+                  <!-- definition -->
+                  <span class="pr-subtitle">
+                    {{ selectedWord.definition }}</span
+                  >
+                </div>
+              </div>
+              <div class="row mt-4">
+                <div class="col">
+                  <!-- photo -->
+                  <img
+                    class="pr-image"
+                    :src="
+                      require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/image.jpg`)
+                    "
+                    alt="The image for the current word"
+                  />
+                </div>
+                
+                <div class="col">
+                  <!-- video -->
+                  <img
+                    class="pr-image"
+                    :src="
+                      require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/image.jpg`)
+                    "
+                    alt="The image for the current word"
+                  />
+                </div>
+              </div>
+              <div class="row mt-4">
+                <!-- record -->
+                <div class="col">
+                  <audio
+                    id="pr-audio"
+                    ref="audioDisplay"
+                    :class="{ 'd-none': !recordingFinished }"
+                    controls
+                  ></audio>
+                  <div
+                    id="pr-record"
+                    v-if="!recordingInProgress"
+                    class="cursor-pointer d-flex my-4 mx-auto border rounded-circle bg-danger border-success"
+                    v-on:click="startRecord"
+                  >
+                    <img
+                      :src="require('@/assets/icons/microphone-solid.svg')"
+                      key="record"
+                      :style="{
+                        width: '17vh',
+                        height: '17vh',
+                      }"
+                      class="mx-auto my-auto"
+                    />
+                  </div>
+                  <div
+                    id="pr-stop"
+                    v-if="recordingInProgress"
+                    class="cursor-pointer d-flex my-4 mx-auto border rounded-circle bg-danger border-danger"
+                    v-on:click="stopRecord"
+                  >
+                    <img
+                      :src="require('@/assets/icons/stop-solid.svg')"
+                      key="stop"
+                      :style="{
+                        width: '15vh',
+                        height: '15vh',
+                      }"
+                      class="mx-auto my-auto"
+                    />
+                  </div>
+                </div>
+
+                
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="col">
-        <div class="row text-center">
-          <div>
-            <!-- word -->
-            <span class="pr-title me-2">{{ selectedWord.wordRo }}</span>
-            <div
-              class="d-inline-block mx-4 my-2 bg-white rounded-circle pr-dot"
-            ></div>
-            <!-- phonetic -->
-            <span class="pr-phonetic">{{ selectedWord.phonetic }}</span>
-          </div>
-          <div>
-            <!-- word en -->
-            <span class="pr-subtitle">{{ selectedWord.wordEn }} - </span>
-            <!-- definition -->
-            <span class="pr-subtitle"> {{ selectedWord.definition }}</span>
-          </div>
-        </div>
-        <div class="row mt-4">
-          <div class="col">
-            <!-- photo -->
-            <img
-              class="pr-image"
-              :src="
-                require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/image.jpg`)
-              "
-              alt="The image for the current word"
-            />
-          </div>
-          <div class="col">
-            <!-- video -->
-            <img
-              class="pr-image"
-              :src="
-                require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/image.jpg`)
-              "
-              alt="The image for the current word"
-            />
-          </div>
-        </div>
-        <div class="row mt-4">
-          <!-- record -->
-          <div class="row">
-            <audio
-              id="pr-audio"
-              ref="audioDisplay"
-              :class="{ 'd-none': !recordingFinished }"
-              controls
-            ></audio>
-            <div
-              id="pr-record"
-              v-if="!recordingInProgress"
-              class="cursor-pointer d-flex my-4 mx-auto border rounded-circle bg-danger border-success"
-              v-on:click="startRecord"
-            >
-              <img
-                :src="require('@/assets/icons/microphone-solid.svg')"
-                key="record"
-                :style="{
-                  width: '17vh',
-                  height: '17vh',
-                }"
-                class="mx-auto my-auto"
-              />
-            </div>
-            <div
-              id="pr-stop"
-              v-if="recordingInProgress"
-              class="cursor-pointer d-flex my-4 mx-auto border rounded-circle bg-danger border-danger"
-              v-on:click="stopRecord"
-            >
-              <img
-                :src="require('@/assets/icons/stop-solid.svg')"
-                key="stop"
-                :style="{
-                  width: '15vh',
-                  height: '15vh',
-                }"
-                class="mx-auto my-auto"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col"></div>
     </div>
 
     <permission-modal
@@ -166,6 +191,7 @@ export default {
               wordEn: "Hello",
               definition: "Used as a greeting.",
               phonetic: "saˈlut",
+              phonemes: ["s", "a", "l", "u", "t"],
               selected: true,
               score: 0,
             },
@@ -176,6 +202,7 @@ export default {
               definition: "An expression of gratitude.",
               selected: false,
               phonetic: "mul.ʦuˈmesk",
+              phonemes: ["m", "u", "l", "tz", "u", "m", "e", "s", "k"],
               score: 0,
             },
             {
@@ -185,6 +212,7 @@ export default {
               definition: "Causing laughter or amusement.",
               selected: false,
               phonetic: "a.mu'zant",
+              phonemes: ["a", "m", "l", "u", "z", "a", "n", "t"],
               score: 0,
             },
             {
@@ -194,6 +222,7 @@ export default {
               definition: "A written or printed work consisting of pages.",
               selected: false,
               phonetic: "ˈkar.te",
+              phonemes: ["k", "a", "r", "t", "e"],
               score: 0,
             },
             {
@@ -204,6 +233,7 @@ export default {
                 "A person with whom one has a bond of mutual affection.",
               selected: false,
               phonetic: "pri'e.ten",
+              phonemes: ["p", "r", "i", "j", "e", "t", "e", "n"],
               score: 0,
             },
           ],
@@ -221,6 +251,7 @@ export default {
                 "A mollusc with a single spiral shell into which the whole body can be withdrawn.",
               selected: false,
               phonetic: "melk",
+              phonemes: ["m", "e", "l", "k"],
               score: 0,
             },
             {
@@ -231,6 +262,7 @@ export default {
                 "The condensed moisture of the atmosphere falling visibly in separate drops.",
               selected: false,
               phonetic: "ˈplo̯a.je",
+              phonemes: ["p", "l", "o0", "a", "j", "e"],
               score: 0,
             },
             {
@@ -241,6 +273,7 @@ export default {
                 "Move or jump suddenly or rapidly upwards or forwards.",
               selected: false,
               phonetic: "iz'vor",
+              phonemes: ["i", "z", "v", "o", "r"],
               score: 0,
             },
             {
@@ -251,6 +284,7 @@ export default {
                 "Feel or express a strong desire or hope for something.",
               selected: false,
               phonetic: "do'rin.ʦə",
+              phonemes: ["d", "o", "r", "i", "n", "tz", "aa"],
               score: 0,
             },
             {
@@ -260,6 +294,7 @@ export default {
               definition: "Easy to perceive, understand, or interpret.",
               selected: false,
               phonetic: "'lim.pe.de",
+              phonemes: ["l", "i", "m", "p", "e", "d", "e"],
               score: 0,
             },
           ],
@@ -276,6 +311,7 @@ export default {
               definition: "",
               selected: false,
               phonetic: "peʃ.ti'ʃor",
+              phonemes: ["p", "e", "sh", "t", "i", "sh", "o", "r"],
               score: 0,
             },
             {
@@ -285,6 +321,7 @@ export default {
               definition: "An item of soft sweet food.",
               selected: false,
               phonetic: "prə.ʒi'tu.rə",
+              phonemes: ["p", "r", "aa", "Z", "i", "t", "u", "r", "aa"],
               score: 0,
             },
             {
@@ -294,6 +331,7 @@ export default {
               definition: "A small, narrow river.",
               selected: false,
               phonetic: "pɨˈrɨw",
+              phonemes: ["p", "aa", "r", "ii", "u"],
               score: 0,
             },
             {
@@ -304,6 +342,7 @@ export default {
                 "An area of uncultivated ground where water collects.",
               selected: false,
               phonetic: "'mlaʃ.ti.nə",
+              phonemes: ["m", "l", "a", "sh", "t", "i", "n", "aa"],
               score: 0,
             },
             {
@@ -314,6 +353,7 @@ export default {
                 "A violent disturbance of the atmosphere with strong winds and usually rain, thunder, lightning, or snow.",
               selected: false,
               phonetic: "furˈtunə",
+              phonemes: ["f", "u", "r", "t", "u", "n", "aa"],
               score: 0,
             },
           ],
@@ -326,6 +366,7 @@ export default {
         definition: "Used as a greeting.",
         selected: true,
         phonetic: "saˈlut",
+        phonemes: ["s", "a", "l", "u", "t"],
         score: 0,
       },
       mediaRecorder: null,
@@ -433,7 +474,7 @@ export default {
       let formData = new FormData();
       const extension = blob.type.split(/[/;]/)[1];
       formData.append("file", blob, `file.${extension}`);
-      formData.append("word", this.selectedWord.wordRo);
+      formData.append("phonemes", this.selectedWord.phonemes);
       formData.append("save", this.canSave);
 
       this.axios
@@ -454,7 +495,7 @@ export default {
 
     onUserIdle: function () {
       console.log("idle " + window.location.href);
-      this.$router.push("/");
+      // this.$router.push("/");
     },
 
     onUserActive: function () {
@@ -480,10 +521,10 @@ export default {
       }
     },
 
-    updateFeedback: function(data) {
+    updateFeedback: function (data) {
       console.log(data);
       // TODO: send to server data + unique id (uuid)
-    }
+    },
   },
   created: function () {
     console.log("created");
@@ -507,33 +548,52 @@ export default {
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped>
-h3 {
-  margin: 40px 0 0;
+#pr-restart {
+  border-radius: 10px;
+  color: white;
+  width: 300px;
 }
-ul {
-  list-style-type: none;
-  padding: 0;
+
+.pr-container-dark {
+  background-color: #04413c;
 }
-li {
-  display: inline-block;
-  margin: 0 10px;
+
+.pr-container-paper {
+  background-image: url("../assets/background/bg-paper.png");
+  background-size: contain;
+  background-repeat: no-repeat;
 }
+
+.pr-container-paper-1 {
+  background-image: url("../assets/background/bg-paper-2.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
 a {
   color: #42b983;
 }
 .pr-font-big {
-  font-size: 2.2rem;
+  font-size: 1.5rem;
+  line-height: normal;
 }
 
 .pr-level {
-  font-family: "Roboto";
-  font-size: 2.5rem;
-  color: white;
+  font-family: "PassionOne";
+  font-size: 2rem;
+}
+
+.pr-text-dark {
+  color: #6a2603;
+}
+
+.pr-bg-dark {
+  background-color: #6a2603;
 }
 
 .pr-selected {
   color: white !important;
-  text-shadow: 1px 1px 2px #ffab00, 0 0 25px #fbff00;
+  text-shadow: 1px 1px 2px #6a2603, 0 0 25px #6a2603;
 }
 
 .pr-success {
@@ -545,7 +605,7 @@ a {
 }
 
 .pr-not-started {
-  color: #d2cfec;
+  color: #6a2603;
 }
 
 .pr-image {
@@ -558,18 +618,16 @@ a {
 }
 
 .pr-title {
-  font-size: 5vh;
-  color: white;
+  font-size: 6vh;
 }
 
 .pr-phonetic {
-  font-size: 4vh;
-  color: white;
+  font-size: 6vh;
 }
 
 .pr-subtitle {
-  font-size: 2vh;
-  color: white;
+  font-size: 3vh;
+  color: #04413c;
 }
 
 #pr-record,

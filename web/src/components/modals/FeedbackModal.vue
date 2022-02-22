@@ -185,21 +185,3 @@ export default {
   },
 };
 </script>
-
-<style>
-.pr-modal-backdrop {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-}
-
-.pr-modal {
-  box-shadow: 2px 2px 20px 1px;
-  border-radius: 15px;
-  top: auto;
-  left: auto;
-  padding: 20px;
-}
-</style>
