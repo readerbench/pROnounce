@@ -123,7 +123,7 @@
         <div class="modal__action d-flex justify-content-center">
           <button
             class="btn btn-lg btn-outline-dark mt-3 me-3"
-            @update:rating="onFailure"
+            @click="onFailure"
           >
             Exit
           </button>

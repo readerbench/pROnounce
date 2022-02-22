@@ -29,8 +29,8 @@ export default {
 <style>
 @font-face {
   font-family: "PassionOne";
-  src: local("PassionOne"),
-    url(./assets/fonts/PassionOne-Regular.ttf) format("truetype");
+  src: local("SourceSans3-Bold"),
+    url(./assets/fonts/SourceSans3-Bold.ttf) format("truetype");
 }
 
 body {
@@ -90,6 +90,7 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
+  z-index: 20;
 }
 
 .pr-modal {
@@ -100,6 +101,7 @@ body {
   padding: 20px;
   background-color: #F1C27E;
   border: solid 2px #601802;
+  z-index: 30;
 }
 
 .pr-btn-success {
