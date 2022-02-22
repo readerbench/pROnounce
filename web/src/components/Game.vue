@@ -64,9 +64,9 @@
                   <!-- phonetic -->
                   <span v-for="(item, index) in selectedWord.phonetic" :key="item" class="pr-phonetic pr-text-dark m-0"
                     :class="{
-                      'pr-success': selectedWord.phoneticScore[index] >= 0.5,
-                      'pr-warning': 0.1 <= selectedWord.phoneticScore[index] < 0.5,
-                      'pr-failure': selectedWord.phoneticScore[index] < 0.1,
+                      'pr-success': selectedWord.phoneticScore[index] == 3,
+                      'pr-warning': selectedWord.phoneticScore[index] == 2,
+                      'pr-failure': selectedWord.phoneticScore[index] == 1,
                       'pr-not-started': selectedWord.phoneticScore[index] == 0
                     }">
                     {{item}}
@@ -548,7 +548,7 @@ export default {
           this.selectedWord.phoneticScore = result.data.scores;
           this.selectNextWord();
 
-          console.log(data);
+          console.log(result.data);
         })
         .catch((error) => {
           console.log(error);
