@@ -215,10 +215,15 @@ def dataset_generator(all_x: np.ndarray, all_y: np.ndarray, noise=False):
             torchaudio.transforms.TimeMasking(time_mask_param=3)
         )
         for x, y in zip(all_x, all_y):
+            x = x.squeeze().transpose()
+            x = x[~np.all(x == 0, axis=1)]
+            x = np.expand_dims(x.transpose(), axis=0)
             if noise:
-                yield ((noise_generator(from_numpy(x)).numpy().squeeze().transpose(), y[:-1]), y[1:])
+                x = noise_generator(from_numpy(x)).numpy().squeeze().transpose()
             else:
-                yield ((x.squeeze().transpose(), y[:-1]), y[1:])
+                x = x.squeeze().transpose()
+            
+            yield ((x, y[:-1]), y[1:])
     return generator
 
 class CustomSchedule(tf.keras.optimizers.schedules.LearningRateSchedule):
@@ -240,6 +245,9 @@ def train():
     # with open("/Users/stefan/Nextcloud/Projects/Pronounce/features.pkl", "rb") as f:
     with open("../dataset/features.pkl", "rb") as f:
         dataset = pickle.load(f)
+    # with open("/Users/stefan/Nextcloud/Projects/Pronounce/en_features.pkl", "rb") as f:
+    # with open("../dataset/en_features.pkl", "rb") as f:
+    #     dataset += pickle.load(f)
     encoder_steps = 128
     decoder_steps = 32
     batch_size = 64
@@ -259,7 +267,7 @@ def train():
         output_signature=(
             (tf.TensorSpec(shape=(None, 128), dtype=tf.float32), tf.TensorSpec(shape=(None,), dtype=tf.int32)), 
             tf.TensorSpec(shape=(None,), dtype=tf.int32)))
-    train_dataset = train_dataset.shuffle(10000).padded_batch(batch_size)
+    train_dataset = train_dataset.shuffle(100000).padded_batch(batch_size)
     test_dataset = tf.data.Dataset.from_generator(
         dataset_generator(x[:10000], y[:10000]),
         output_signature=(
