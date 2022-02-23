@@ -1,83 +1,136 @@
 <template>
-  <div class="container content">
-    <div class="row">
-      <!-- content -->
-      <div class="col-3 justify-content-center">
-        <!-- level -->
-        <button class="btn btn-success fs-2 px-4 py-3" v-on:click="restartGame">
-          Restart game
-        </button>
-        <div v-for="level of levels" :key="level.level">
-          <h2
-            class="pr-level my-4 cursor-pointer"
-            v-on:click="level.selected = !level.selected"
+  <div>
+    <div>
+      <div class="row d-flex justify-content-evenly" id="header">
+        <div class="col-2" id="logo">
+          <img
+            class="pr-logo"
+            src="../assets/background/logo-flat-1.png"
+            alt="logo image"
+          />
+          <button
+            id="pr-restart"
+            class="btn btn-wood fs-2 px-4 py-3 mt-1"
+            v-on:click="restartGame"
           >
-            Level {{ level.level }}
-          </h2>
-          <div v-if="level.selected">
-            <!-- word list -->
-            <div
-              class="cursor-pointer"
-              v-for="word of level.words"
-              :key="word.wordRo"
-            >
-              <span
-                class="ms-3 pr-font-big"
-                :class="{
-                  'pr-success': word.score >= 50,
-                  'pr-failure': 0 < word.score < 50,
-                  'pr-not-started': word.score == 0,
-                  'pr-selected': word.selected,
-                }"
-                v-on:click="selectWord(word)"
-              >
-                {{ word.wordRo }}
-              </span>
+            Restart game
+          </button>
+          <div class="mx-4 p-2 pr-container-dark">
+            <div class="text-center p-3 pr-container-paper">
+              <div v-for="level of levels" :key="level.level">
+                <p class="pr-level pr-text-dark cursor-pointer text-center m-0">
+                  Level {{ level.level }}
+                </p>
+                <div>
+                  <!-- word list -->
+                  <div
+                    class="cursor-pointer text-center"
+                    v-for="word of level.words"
+                    :key="word.wordRo"
+                  >
+                    <span
+                      class="pr-font-big p-0"
+                      :class="{
+                        'pr-success': word.score >= 50,
+                        'pr-failure': 0 < word.score < 50,
+                        'pr-not-started': word.score == 0,
+                        'pr-selected': word.selected,
+                      }"
+                      v-on:click="selectWord(word)"
+                    >
+                      {{ word.wordRo }}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div class="col">
-        <div class="row text-center">
-          <div>
-            <!-- word -->
-            <span class="pr-title me-2">{{ selectedWord.wordRo }}</span>
-            <div
-              class="d-inline-block mx-4 my-2 bg-white rounded-circle pr-dot"
-            ></div>
-            <!-- phonetic -->
-            <span class="pr-phonetic">{{ selectedWord.phonetic }}</span>
+        <div class="col-6" id="title">
+          <img
+            class="pr-logo"
+            src="../assets/background/wood-header-1.png"
+            alt="logo image"
+          />
+
+          <div class="row pr-container-dark p-2 m-0 mx-4">
+            <!-- content -->
+            <div class="row pr-container-paper-1 m-0">
+              <div class="col-4 text-center mt-3">
+                <div>
+                  <!-- word -->
+                  <h3 class="pr-text-dark pr-title m-0">{{selectedWord.wordRo}}</h3>
+                  <!-- <div class="d-inline-block mx-4 my-2 pr-bg-dark rounded-circle pr-dot"></div> -->
+                  <!-- phonetic -->
+                  <span v-for="(item, index) in selectedWord.phonetic" :key="item" class="pr-phonetic pr-text-dark m-0"
+                    :class="{
+                      'pr-success': selectedWord.phoneticScore[index] == 3,
+                      'pr-warning': selectedWord.phoneticScore[index] == 2,
+                      'pr-failure': selectedWord.phoneticScore[index] == 1,
+                      'pr-not-started': selectedWord.phoneticScore[index] == 0
+                    }">
+                    {{item}}
+                    </span>
+                </div>
+                <div class="">
+                  <!-- word en -->
+                  <span class="pr-subtitle">{{ selectedWord.wordEn }} - </span>
+                  <!-- definition -->
+                  <span class="pr-subtitle">
+                    {{ selectedWord.definition }}</span
+                  >
+                </div>
+              </div>
+              <div class="col-8 mt-4 mb-2 d-flex align-items-center">
+                <div class="">
+                  <div
+                    id="pr-play-video"
+                    class="cursor-pointer"
+                    :class="{ 'd-none': !showPlayVideo }"
+                    v-on:click="playVideo"
+                  >
+                    <img
+                      :src="require('@/assets/icons/play-solid.svg')"
+                      key="play"
+                      :style="{
+                        width: '10vh',
+                        height: '10vh'
+                      }"
+                    />
+                  </div>
+                  <video :class="{'d-none': !isFastVideo}" ref="prVideoFast" class="pr-video">
+                    <source
+                      type="video/mp4"
+                      :src="
+                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/video-fast.mp4`)
+                      "
+                    />
+                  </video>
+                  <video :class="{'d-none': isFastVideo}" ref="prVideoSlow" class="pr-video">
+                    <source
+                      type="video/mp4"
+                      :src="
+                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/video-slow.mp4`)
+                      "
+                    />
+                  </video>
+                  <div class="d-flex justify-content-center">
+                    <button class="align-center btn pr-btn-outline" v-on:click="slowVideo">
+                      <img
+                        :src="require('@/assets/icons/turtle-solid.svg')"
+                        :style="{
+                          height: '20px',
+                        }"
+                        class="mx-auto my-auto"
+                      />
+                      Play slowly...
+                    </button>
+                  </div>
+                  
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <!-- word en -->
-            <span class="pr-subtitle">{{ selectedWord.wordEn }} - </span>
-            <!-- definition -->
-            <span class="pr-subtitle"> {{ selectedWord.definition }}</span>
-          </div>
-        </div>
-        <div class="row mt-4">
-          <div class="col">
-            <!-- photo -->
-            <img
-              class="pr-image"
-              :src="
-                require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/image.jpg`)
-              "
-              alt="The image for the current word"
-            />
-          </div>
-          <div class="col">
-            <!-- video -->
-            <img
-              class="pr-image"
-              :src="
-                require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/image.jpg`)
-              "
-              alt="The image for the current word"
-            />
-          </div>
-        </div>
-        <div class="row mt-4">
           <!-- record -->
           <div class="row">
             <audio
@@ -120,8 +173,14 @@
             </div>
           </div>
         </div>
+        <div class="col-2 position-relative" id="pr-character">
+          <img
+            class="pr-girl"
+            src="../assets/character/idle.png"
+            alt="logo image"
+          />
+        </div>
       </div>
-      <div class="col"></div>
     </div>
 
     <permission-modal
@@ -155,157 +214,184 @@ export default {
     return {
       score: 0,
       levels: [
-        {
-          level: 1,
-          selected: true,
-          score: 0,
-          words: [
-            {
-              id: 1,
-              wordRo: "Salut",
-              wordEn: "Hello",
-              definition: "Used as a greeting.",
-              phonetic: "saˈlut",
-              selected: true,
-              score: 0,
-            },
-            {
-              id: 2,
-              wordRo: "Mulțumesc",
-              wordEn: "Thanks",
-              definition: "An expression of gratitude.",
-              selected: false,
-              phonetic: "mul.ʦuˈmesk",
-              score: 0,
-            },
-            {
-              id: 3,
-              wordRo: "Amuzant",
-              wordEn: "Funny",
-              definition: "Causing laughter or amusement.",
-              selected: false,
-              phonetic: "a.mu'zant",
-              score: 0,
-            },
-            {
-              id: 4,
-              wordRo: "Carte",
-              wordEn: "Book",
-              definition: "A written or printed work consisting of pages.",
-              selected: false,
-              phonetic: "ˈkar.te",
-              score: 0,
-            },
-            {
-              id: 5,
-              wordRo: "Prieten",
-              wordEn: "Friend",
-              definition:
-                "A person with whom one has a bond of mutual affection.",
-              selected: false,
-              phonetic: "pri'e.ten",
-              score: 0,
-            },
-          ],
-        },
-        {
-          level: 2,
-          selected: false,
-          score: 0,
-          words: [
-            {
-              id: 6,
-              wordRo: "Melc",
-              wordEn: "Snail",
-              definition:
-                "A mollusc with a single spiral shell into which the whole body can be withdrawn.",
-              selected: false,
-              phonetic: "melk",
-              score: 0,
-            },
-            {
-              id: 7,
-              wordRo: "Ploaie",
-              wordEn: "Rain",
-              definition:
-                "The condensed moisture of the atmosphere falling visibly in separate drops.",
-              selected: false,
-              phonetic: "ˈplo̯a.je",
-              score: 0,
-            },
-            {
-              id: 8,
-              wordRo: "Izvor",
-              wordEn: "Spring",
-              definition:
-                "Move or jump suddenly or rapidly upwards or forwards.",
-              selected: false,
-              phonetic: "iz'vor",
-              score: 0,
-            },
-            {
-              id: 9,
-              wordRo: "Dorință",
-              wordEn: "Wish",
-              definition:
-                "Feel or express a strong desire or hope for something.",
-              selected: false,
-              phonetic: "do'rin.ʦə",
-              score: 0,
-            },
-            {
-              id: 10,
-              wordRo: "Limpede",
-              wordEn: "Clear",
-              definition: "Easy to perceive, understand, or interpret.",
-              selected: false,
-              phonetic: "'lim.pe.de",
-              score: 0,
-            },
-          ],
-        },
+        // {
+        //   level: 1,
+        //   selected: true,
+        //   score: 0,
+        //   words: [
+        //     {
+        //       id: 1,
+        //       wordRo: "Salut",
+        //       wordEn: "Hello",
+        //       definition: "Used as a greeting.",
+        //       phonetic: ["s", "aˈ", "l", "u", "t"],
+        //       phonemes: ["s", "a", "l", "u", "t"],
+        //       phoneticScore: [0, 0, 0, 0, 0],
+        //       selected: true,
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 2,
+        //       wordRo: "Mulțumesc",
+        //       wordEn: "Thanks",
+        //       definition: "An expression of gratitude.",
+        //       selected: false,
+        //       phonetic: ["m", "u", "l.", "ʦ", "uˈ", "m", "e", "s", "k"],
+        //       phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+        //       phonemes: ["m", "u", "l", "tz", "u", "m", "e", "s", "k"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 3,
+        //       wordRo: "Amuzant",
+        //       wordEn: "Funny",
+        //       definition: "Causing laughter or amusement.",
+        //       selected: false,
+        //       phonetic: ["a.", "m", "u'", "z", "a", "n", "t"],
+        //       phoneticScore: [0, 0, 0, 0, 0, 0, 0],
+        //       phonemes: ["a", "m", "u", "z", "a", "n", "t"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 4,
+        //       wordRo: "Carte",
+        //       wordEn: "Book",
+        //       definition: "A written or printed work consisting of pages.",
+        //       selected: false,
+        //       phonetic: ["ˈk", "a", "r.", "t", "e"],
+        //       phoneticScore: [0, 0, 0, 0, 0],
+        //       phonemes: ["k", "a", "r", "t", "e"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 5,
+        //       wordRo: "Prieten",
+        //       wordEn: "Friend",
+        //       definition:
+        //         "A person with whom one has a bond of mutual affection.",
+        //       selected: false,
+        //       phonetic: ["p", "r", "i'", "e.", "t", "e", "n"],
+        //       phoneticScore: [0, 0, 0, 0, 0, 0, 0],
+        //       phonemes: ["p", "r", "i", "j", "e", "t", "e", "n"],
+        //       score: 0,
+        //     },
+        //   ],
+        // },
+        // {
+        //   level: 2,
+        //   selected: false,
+        //   score: 0,
+        //   words: [
+        //     {
+        //       id: 6,
+        //       wordRo: "Melc",
+        //       wordEn: "Snail",
+        //       definition:
+        //         "A mollusc with a single spiral shell into which the whole body can be withdrawn.",
+        //       selected: false,
+        //       phonetic: ["m", "e", "l", "k"],
+        //       phoneticScore: [0, 0, 0, 0],
+        //       phonemes: ["m", "e", "l", "k"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 7,
+        //       wordRo: "Ploaie",
+        //       wordEn: "Rain",
+        //       definition:
+        //         "The condensed moisture of the atmosphere falling visibly in separate drops.",
+        //       selected: false,
+        //       phonetic: ["ˈp", "l", "o̯", "a.", "j", "e"],
+        //       phoneticScore: [0, 0, 0, 0, 0, 0],
+        //       phonemes: ["p", "l", "o0", "a", "j", "e"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 8,
+        //       wordRo: "Izvor",
+        //       wordEn: "Spring",
+        //       definition:
+        //         "Move or jump suddenly or rapidly upwards or forwards.",
+        //       selected: false,
+        //       phonetic: ["i", "z'", "v", "o", "r"],
+        //       phoneticScore: [0, 0, 0, 0, 0],
+        //       phonemes: ["i", "z", "v", "o", "r"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 9,
+        //       wordRo: "Dorință",
+        //       wordEn: "Wish",
+        //       definition:
+        //         "Feel or express a strong desire or hope for something.",
+        //       selected: false,
+        //       phonetic: ["d", "o'", "r", "i", "n.", "ʦ", "ə"],
+        //       phoneticScore: [0, 0, 0, 0, 0, 0, 0],
+        //       phonemes: ["d", "o", "r", "i", "n", "tz", "aa"],
+        //       score: 0,
+        //     },
+        //     {
+        //       id: 10,
+        //       wordRo: "Limpede",
+        //       wordEn: "Clear",
+        //       definition: "Easy to perceive, understand, or interpret.",
+        //       selected: false,
+        //       phonetic: ["'l", "i", "m.", "p", "e.", "d", "e"],
+        //       phoneticScore: [0, 0, 0, 0, 0, 0, 0],
+        //       phonemes: ["l", "i", "m", "p", "e", "d", "e"],
+        //       score: 0,
+        //     },
+        //   ],
+        // },
         {
           level: 3,
           selected: false,
           score: 0,
           words: [
-            {
-              id: 11,
-              wordRo: "Peștișor",
-              wordEn: "Small fish",
-              definition: "",
-              selected: false,
-              phonetic: "peʃ.ti'ʃor",
-              score: 0,
-            },
-            {
-              id: 12,
-              wordRo: "Prăjitură",
-              wordEn: "Cake",
-              definition: "An item of soft sweet food.",
-              selected: false,
-              phonetic: "prə.ʒi'tu.rə",
-              score: 0,
-            },
-            {
-              id: 13,
-              wordRo: "Pârâu",
-              wordEn: "Stream",
-              definition: "A small, narrow river.",
-              selected: false,
-              phonetic: "pɨˈrɨw",
-              score: 0,
-            },
-            {
-              id: 14,
-              wordRo: "Mlaștină",
-              wordEn: "Swamp",
-              definition:
-                "An area of uncultivated ground where water collects.",
-              selected: false,
-              phonetic: "'mlaʃ.ti.nə",
-              score: 0,
-            },
+            // {
+            //   id: 11,
+            //   wordRo: "Peștișor",
+            //   wordEn: "Small fish",
+            //   definition: "",
+            //   selected: false,
+            //   phonetic: ["p", "e", "ʃ.", "t", "i'", "ʃ", "o", "r"],
+            //   phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0],
+            //   phonemes: ["p", "e", "sh", "t", "i", "sh", "o", "r"],
+            //   score: 0,
+            // },
+            // {
+            //   id: 12,
+            //   wordRo: "Prăjitură",
+            //   wordEn: "Cake",
+            //   definition: "An item of soft sweet food.",
+            //   selected: false,
+            //   phonetic: ["p", "r", "ə.", "ʒ", "i'", "t", "u.", "r", "ə"],
+            //   phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+            //   phonemes: ["p", "r", "aa", "Z", "i", "t", "u", "r", "aa"],
+            //   score: 0,
+            // },
+            // {
+            //   id: 13,
+            //   wordRo: "Pârâu",
+            //   wordEn: "Stream",
+            //   definition: "A small, narrow river.",
+            //   selected: false,
+            //   phonetic: ["p", "ɨˈ", "r", "ɨ", "w"],
+            //   phoneticScore: [0, 0, 0, 0, 0],
+            //   phonemes: ["p", "aa", "r", "ii", "u"],
+            //   score: 0,
+            // },
+            // {
+            //   id: 14,
+            //   wordRo: "Mlaștină",
+            //   wordEn: "Swamp",
+            //   definition: "An area of uncultivated ground where water collects.",
+            //   selected: false,
+            //   phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0],
+            //   phonetic: ["'m", "l", "a", "ʃ.", "t", "i.", "n", "ə"],
+            //   phonemes: ["m", "l", "a", "sh", "t", "i", "n", "aa"],
+            //   score: 0,
+            // },
             {
               id: 15,
               wordRo: "Furtună",
@@ -313,19 +399,35 @@ export default {
               definition:
                 "A violent disturbance of the atmosphere with strong winds and usually rain, thunder, lightning, or snow.",
               selected: false,
-              phonetic: "furˈtunə",
+              phonetic: ["f", "u", "rˈ", "t", "u", "n", "ə"],
+              phoneticScore: [0, 0, 0, 0, 0, 0, 0],
+              phonemes: ["f", "u", "r", "t", "u", "n", "aa"],
               score: 0,
             },
           ],
         },
       ],
+      // selectedWord: {
+      //   id: 1,
+      //   wordRo: "Salut",
+      //   wordEn: "Hello",
+      //   definition: "Used as a greeting.",
+      //   selected: true,
+      //   phonetic: ["s", "aˈ", "l", "u", "t"],
+      //   phoneticScore: [0, 0, 0, 0, 0],
+      //   phonemes: ["s", "a", "l", "u", "t"],
+      //   score: 0,
+      // },
       selectedWord: {
-        id: 1,
-        wordRo: "Salut",
-        wordEn: "Hello",
-        definition: "Used as a greeting.",
-        selected: true,
-        phonetic: "saˈlut",
+        id: 15,
+        wordRo: "Furtună",
+        wordEn: "Storm",
+        definition:
+          "A violent disturbance of the atmosphere with strong winds and usually rain, thunder, lightning, or snow.",
+        selected: false,
+        phonetic: ["f", "u", "rˈ", "t", "u", "n", "ə"],
+        phoneticScore: [0, 0, 0, 0, 0, 0, 0],
+        phonemes: ["f", "u", "r", "t", "u", "n", "aa"],
         score: 0,
       },
       mediaRecorder: null,
@@ -336,6 +438,8 @@ export default {
       canSave: false,
       isPermissionModalVisible: false,
       isFeedbackModalVisible: false,
+      showPlayVideo: true,
+      isFastVideo: true,
     };
   },
   methods: {
@@ -433,19 +537,18 @@ export default {
       let formData = new FormData();
       const extension = blob.type.split(/[/;]/)[1];
       formData.append("file", blob, `file.${extension}`);
-      formData.append("word", this.selectedWord.wordRo);
+      formData.append("phonemes", this.selectedWord.phonemes);
       formData.append("save", this.canSave);
 
       this.axios
-        .post("/decode", formData)
-        .then((data) => {
-          // display score and
-          // animate ball
-
-          this.selectedWord.score = 10;
+        .post("http://localhost:8000/decode", formData)
+        .then((result) => {
+          
+          this.selectedWord.score = result.data.scores.reduce((partial, current) => partial + current, 0) / result.data.scores.length;
+          this.selectedWord.phoneticScore = result.data.scores;
           this.selectNextWord();
 
-          console.log(data);
+          console.log(result.data);
         })
         .catch((error) => {
           console.log(error);
@@ -454,7 +557,7 @@ export default {
 
     onUserIdle: function () {
       console.log("idle " + window.location.href);
-      this.$router.push("/");
+      // this.$router.push("/");
     },
 
     onUserActive: function () {
@@ -480,10 +583,35 @@ export default {
       }
     },
 
-    updateFeedback: function(data) {
+    updateFeedback: function (data) {
       console.log(data);
       // TODO: send to server data + unique id (uuid)
-    }
+    },
+
+    playVideo: function (type) {
+      let videoPlayer;
+      if (type == "slow") {
+        videoPlayer = this.$refs.prVideoSlow;
+      } else {
+        videoPlayer = this.$refs.prVideoFast;
+      }
+
+      videoPlayer.play();
+
+      this.showPlayVideo = false;
+
+      videoPlayer.onended = this.onVideoEnded;
+    },
+
+    onVideoEnded: function () {
+      this.showPlayVideo = true;
+      this.isFastVideo = true;
+    },
+
+    slowVideo: function () {
+      this.isFastVideo = false;
+      this.playVideo("slow");
+    },
   },
   created: function () {
     console.log("created");
@@ -507,37 +635,65 @@ export default {
 
 <!-- Add "scoped" attribute to limit CSS to this component only -->
 <style scoped>
-h3 {
-  margin: 40px 0 0;
+#pr-character {
+  left: -200px;
+  top: 45vh;
 }
-ul {
-  list-style-type: none;
-  padding: 0;
+
+#pr-restart {
+  border-radius: 10px;
+  color: white;
+  width: 300px;
 }
-li {
-  display: inline-block;
-  margin: 0 10px;
+
+.pr-container-dark {
+  background-color: #04413c;
 }
+
+.pr-container-paper {
+  background-image: url("../assets/background/bg-paper.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.pr-container-paper-1 {
+  background-image: url("../assets/background/bg-paper-2.png");
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
 a {
   color: #42b983;
 }
 .pr-font-big {
-  font-size: 2.2rem;
+  font-size: 1.5rem;
+  line-height: normal;
 }
 
 .pr-level {
-  font-family: "Roboto";
-  font-size: 2.5rem;
-  color: white;
+  font-family: "PassionOne";
+  font-size: 2rem;
+}
+
+.pr-text-dark {
+  color: #6a2603;
+}
+
+.pr-bg-dark {
+  background-color: #6a2603;
 }
 
 .pr-selected {
   color: white !important;
-  text-shadow: 1px 1px 2px #ffab00, 0 0 25px #fbff00;
+  text-shadow: 1px 1px 2px #6a2603, 0 0 25px #6a2603;
 }
 
 .pr-success {
   color: green;
+}
+
+.pr-warning {
+  color: yellow;
 }
 
 .pr-failure {
@@ -545,7 +701,7 @@ a {
 }
 
 .pr-not-started {
-  color: #d2cfec;
+  color: #6a2603;
 }
 
 .pr-image {
@@ -558,18 +714,16 @@ a {
 }
 
 .pr-title {
-  font-size: 5vh;
-  color: white;
+  font-size: 3rem;
 }
 
 .pr-phonetic {
-  font-size: 4vh;
-  color: white;
+  font-size: 2.5rem;
 }
 
 .pr-subtitle {
-  font-size: 2vh;
-  color: white;
+  font-size: 1.5rem;
+  color: #04413c;
 }
 
 #pr-record,
@@ -580,6 +734,15 @@ a {
   box-shadow: 0 0 0 0 rgba(0, 0, 0, 1);
   transform: scale(1);
   animation: pulse 2s infinite;
+}
+
+#pr-play-video {
+  display: block;
+  left: 56%;
+  position: absolute;
+  top: 37%;
+  z-index: 10;
+  color: white;
 }
 
 @keyframes pulse {
@@ -599,8 +762,16 @@ a {
   }
 }
 
-.pr-dot {
-  width: 10px;
-  height: 10px;
+.pr-video {
+  max-width: 100%;
+  height: auto;
+  border: solid 5px #6a2603;
+  border-radius: 10px;
 }
+
+.pr-btn-outline {
+  color: #04413c;
+  border-color: #04413c;
+}
+
 </style>

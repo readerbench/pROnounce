@@ -1,3 +1,4 @@
+from typing import Union
 import numpy as np
 import torchaudio
 
@@ -15,7 +16,7 @@ class AudioProcessor():
         )
         self.resamplers = {}
     
-    def __call__(self, wav_file: str) -> np.ndarray:
+    def __call__(self, wav_file: Union[str, bytes]) -> np.ndarray:
         waveform, sample_rate = torchaudio.load(wav_file)
         if not sample_rate in self.resamplers:
             self.resamplers[sample_rate] = torchaudio.transforms.Resample(sample_rate, self.target_sample_rate, dtype=waveform.dtype)
