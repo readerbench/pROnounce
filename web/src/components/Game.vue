@@ -627,7 +627,8 @@ export default {
           this.selectedWord.phoneticScore = result.data.scores;
           // this.selectNextWord();
 
-          this.showFeedbackWindow();
+          setTimeout(this.showFeedbackWindow, 4000)
+          // this.showFeedbackWindow();
         })
         .catch((error) => {
           console.log(error);
