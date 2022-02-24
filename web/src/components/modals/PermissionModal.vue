@@ -14,8 +14,8 @@
 
       <section class="pr-modal-body" id="modalDescription">
         <div class="">
-          <p class="mb-0">Can we save your recordings from the game?</p>
-          <p>
+          <p class="mb-0 pr-modal-text">Can we save your recordings from the game?</p>
+          <p class="pr-modal-text">
             We will use it for research purposes to enhance the user experience
             in the game.
           </p>
@@ -58,7 +58,7 @@ export default {
       this.closeModal();
     },
     closeModal() {
-      this.$emit("close");
+      this.$emit("close", this.canSave);
     },
   },
 };

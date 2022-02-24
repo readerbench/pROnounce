@@ -1,14 +1,5 @@
 <template>
-  <!-- header -->
-  <!-- <div> -->
-    <!-- <div class="logo header">
-      <span class="logo-default ms-3 me-1">p</span>
-      <span class="logo-highlight-1">R</span>
-      <span class="logo-highlight-2 me-1">O</span>
-      <span class="logo-default">nounce</span>
-    </div> -->
-    <router-view></router-view>
-  <!-- </div> -->
+  <router-view></router-view>
 </template>
 
 <script>
@@ -33,13 +24,20 @@ export default {
     url(./assets/fonts/SourceSans3-Bold.ttf) format("truetype");
 }
 
+@font-face {
+  font-family: "Wow";
+  src: local("AAhaWow"),
+    url(./assets/fonts/AAhaWow.ttf) format("truetype");
+}
+
 body {
   margin: 0px;
-  /* background-image: url("./assets/background/background.jpeg"); */
+  background-image: url("./assets/background/background.png");
+  background-position: center center;
   background-repeat: no-repeat;
-  background-size: cover;
+  background-size: contain;
   background-color: #205220;
-  background-position-y: 100px;
+  /* background-position-y: 100px; */
   overflow: hidden;
 }
 
@@ -104,8 +102,18 @@ body {
   z-index: 30;
 }
 
+.pr-modal-text {
+  font-size: 1.2rem;
+}
+
 .pr-btn-success {
   background-color: #03413E;
   color: white;
 }
+
+.pr-btn-success:hover {
+  background-color: #03413E;
+  color: #f3dcba;
+}
+
 </style>

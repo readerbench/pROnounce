@@ -4,23 +4,26 @@
       <div class="col-2" id="logo">
         <img
           class="pr-logo"
-          src="../assets/background/logo-flat.png"
+          src="../assets/background/logo-flat-1.png"
           alt="logo image"
         />
       </div>
-      <div class="col-6" id="title">
+      <div class="col-6 position-relative" id="title">
         <img
           class="pr-logo"
-          src="../assets/background/title-flat.png"
+          src="../assets/background/wood-header-1.png"
           alt="logo image"
         />
+        <span class="pr-text-shadow text-white position-absolute" style="font-size: 6vh; top: 50%; left: 10%;">
+          Explore the Romanian Language
+        </span>
       </div>
     </div>
     <div class="row pr-center">
       <div class="col-3"></div>
       <div class="col-5 align-self-center">
         <button
-          class="btn btn-wood text-white btn-xlarge"
+          class="btn btn-wood text-white btn-xlarge pr-text-shadow"
           v-on:click="playGame"
         >
           Begin Journey
@@ -29,7 +32,7 @@
       <div class="col position-relative" id="pr-character">
         <img
           class="pr-girl"
-          src="../assets/character/idle.png"
+          src="../assets/character/0.png"
           alt="logo image"
         />
       </div>
@@ -52,8 +55,35 @@ export default {
 
 <style>
 
+.pr-text-shadow {
+  text-shadow: 2px 2px 0 #692606,
+    -2px 2px 0 #692606,
+    2px -2px 0 #692606,
+    -2px -2px 0 #692606,
+    0px 2px 0 #692606,
+    0px -2px 0 #692606,
+    -2px 0px 0 #692606,
+    2px 0px 0 #692606,
+    4px 4px 0 #692606,
+    -4px 4px 0 #692606,
+    4px -4px 0 #692606,
+    -4px -4px 0 #692606,
+    0px 4px 0 #692606,
+    0px -4px 0 #692606,
+    -4px 0px 0 #692606,
+    4px 0px 0 #692606,
+    2px 4px 0 #692606,
+    -2px 4px 0 #692606,
+    2px -4px 0 #692606,
+    -2px -4px 0 #692606,
+    4px 2px 0 #692606,
+    -4px 2px 0 #692606,
+    4px -2px 0 #692606,
+    -4px -2px 0 #692606;
+}
+
 .btn-xlarge {
-  font-size: 7vh;
+  font-size: 6vh;
   font-family: "PassionOne";
   border-radius: 20px;
   width: 100%;

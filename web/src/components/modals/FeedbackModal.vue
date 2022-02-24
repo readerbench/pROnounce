@@ -3,28 +3,28 @@
     class="h-auto w-auto pr-modal-backdrop bg-dark bg-opacity-75 d-flex justify-content-center align-items-center"
   >
     <div
-      class="bg-light d-flex flex-column pr-modal overflow-hidden"
+      class="d-flex flex-column pr-modal overflow-hidden"
       role="dialog"
       aria-labelledby="modalTitle"
       aria-describedby="modalDescription"
     >
-      <header class="pr-modal-header d-flex" id="modalTitle">
+      <header class="pr-modal-header d-flex fs-2 mb-3" id="modalTitle">
         <span class="">Thank you for playing pROnounce!</span>
       </header>
 
       <section class="pr-modal-body" id="modalDescription">
-        <div class="mt-5">
-          <p>Could you give us a short feedback?</p>
-          <p>
+        <div class="mb-0 pr-modal-text">
+          <p class="pr-modal-text m-0">Could you give us a short feedback?</p>
+          <p class="pr-modal-text">
             We will use it for research purposes to enhance the user experience
             in the game.
           </p>
         </div>
+        <hr>
         <div id="pr-questions">
           <div id="pr-about">
-            <p>Tell us about yourself</p>
             <div class="pr-question">
-              <p>Where are you from?</p>
+              <p class="pr-modal-text m-0">Where are you from?</p>
               <country-select
                 v-model="feedback.country"
                 :country="feedback.country"
@@ -33,47 +33,48 @@
               />
             </div>
           </div>
+          <hr>
           <div class="pr-question">
-            <p>How old are you?</p>
+            <p class="pr-modal-text m-0">How old are you?</p>
             <div class="d-flex justify-content-between">
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('Under 18')"
               >
                 Under 18
               </button>
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('18 - 24')"
               >
                 18 - 24
               </button>
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('25 - 34')"
               >
                 25 - 34
               </button>
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('35 - 44')"
               >
                 35 - 44
               </button>
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('45 - 54')"
               >
                 45 - 54
               </button>
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('55 - 64')"
               >
                 55 - 64
               </button>
               <button
-                class="btn btn-primary pr-age-btn me-3"
+                class="btn pr-btn-success pr-age-btn me-3"
                 @click="onClickAge('65 or Above')"
               >
                 65 or Above
@@ -81,40 +82,56 @@
             </div>
           </div>
         </div>
+        <hr>
         <div id="pr-overall" class="pr-question">
-          <p>How would you rate the overall game experience?</p>
+          <p class="pr-modal-text m-0">How would you rate the overall game experience?</p>
           <star-rating
             @update:rating="onGameExperience"
-            :star-size="50"
+            :show-rating="false"
+            :star-size="45"
             :rounded-corners="true"
             :border-width="4"
+            :active-color="'#f6ad08'"
+            :border-color="'#03413E'"
           ></star-rating>
         </div>
+        <hr>
         <div id="pr-fun" class="pr-question">
-          <p>How fun was the game?</p>
+          <p class="pr-modal-text m-0">How fun was the game?</p>
           <star-rating
             @update:rating="onGameFun"
-            :star-size="50"
+            :show-rating="false"
+            :star-size="45"
             :rounded-corners="true"
             :border-width="4"
+            :active-color="'#f6ad08'"
+            :border-color="'#03413E'"
           ></star-rating>
         </div>
+        <hr>
         <div id="pr-fairness" class="pr-question">
-          <p>Was the scoring fair?</p>
+          <p class="pr-modal-text m-0">Was the scoring fair?</p>
           <star-rating
             @update:rating="onGameFair"
-            :star-size="50"
+            :show-rating="false"
+            :star-size="45"
             :rounded-corners="true"
             :border-width="4"
+            :active-color="'#f6ad08'"
+            :border-color="'#03413E'"
           ></star-rating>
         </div>
+        <hr>
         <div id="pr-play" class="pr-question">
-          <p>Would you like to play the full version of the game?</p>
+          <p class="pr-modal-text m-0">Would you like to play the full version of the game?</p>
           <star-rating
             @update:rating="onGamePlayMore"
-            :star-size="50"
+            :show-rating="false"
+            :star-size="45"
             :rounded-corners="true"
             :border-width="4"
+            :active-color="'#f6ad08'"
+            :border-color="'#03413E'"
           ></star-rating>
         </div>
       </section>
