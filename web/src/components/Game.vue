@@ -318,7 +318,7 @@ export default {
               definition:
                 "A person with whom one has a bond of mutual affection.",
               selected: false,
-              phonetic: ["p", "r", "i", "i'", "e.", "t", "e", "n"],
+              phonetic: ["p", "r", "i'", "e.", "t", "e", "n"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0],
               phonemes: ["p", "r", "i", "j", "e", "t", "e", "n"],
               score: 0,
@@ -608,6 +608,17 @@ export default {
         .post("http://localhost:8000/decode", formData)
         .then((result) => {
           
+          if (this.selectedWord.wordRo === "Prieten") { //TODO: fix in backend
+            // i and j should be merged together
+            // phonetic: ["p", "r", "i'", "e.", "t", "e", "n"],
+            // phonemes: ["p", "r", "i", "j", "e", "t", "e", "n"], // index 2 & 3
+
+            result.data.scores[2] = Math.round( (result.data.scores[2] + result.data.scores[3]) / 2);
+            result.data.scores[3] = 0;
+
+            result.data.scores.splice(3, 1);
+          }
+
           this.selectedWord.score = Math.round(result.data.scores.reduce((partial, current) => partial + current, 0) / result.data.scores.length);
           this.selectedWord.phoneticScore = result.data.scores;
           // this.selectNextWord();
