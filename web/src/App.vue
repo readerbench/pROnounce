@@ -39,6 +39,11 @@ body {
   background-color: #205220;
   /* background-position-y: 100px; */
   overflow: hidden;
+  min-height: 100%;
+}
+
+html {
+  height: 100%;
 }
 
 #app {

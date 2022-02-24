@@ -31,10 +31,10 @@
                     <span
                       class="pr-font-big p-0"
                       :class="{
-                        'pr-success': word.score >= 50,
-                        'pr-failure': 0 < word.score < 50,
-                        'pr-not-started': word.score == 0,
-                        'pr-selected': word.selected,
+                        'pr-success': word.score == 3,
+                        'pr-warning': word.score == 2,
+                        'pr-failure': word.score == 1,
+                        'pr-not-started': word.score == 0
                       }"
                       v-on:click="selectWord(word)"
                     >
@@ -80,7 +80,7 @@
                   <span class="pr-subtitle">{{ selectedWord.definition }}</span>
                 </div>
               </div>
-              <div class="col-8 mt-4 mb-2 d-flex align-items-center">
+              <div class="col-8 mt-4 mb-2 d-flex align-items-center" style="min-height: 550px">
                 <div class="">
                   <div
                     id="pr-play-video"
@@ -99,11 +99,13 @@
                   </div>
                   <video preload="auto" :class="{'d-none': !isFastVideo}" :key="'fast' + selectedWord.vueId"
                     ref="prVideoFast" class="pr-video"
-                    :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-fast.mp4`)">
+                    :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-fast.mp4`)"
+                    @loadedmetadata="onLoadedVideoMetadata" @unload="onLoadedVideoMetadata">
                   </video>
                   <video preload="auto" :class="{'d-none': isFastVideo}" :key="'slow' + selectedWord.vueId"
                     ref="prVideoSlow" class="pr-video"
-                    :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-slow.mp4`)">
+                    :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-slow.mp4`)"
+                    @loadedmetadata="onLoadedVideoMetadata" @unload="onLoadedVideoMetadata">
                   </video>
                   <div class="d-flex justify-content-center">
                     <button class="align-center btn pr-btn-outline" v-on:click="slowVideo">
@@ -123,7 +125,7 @@
             </div>
             <div v-else class="row pr-container-paper-1 m-0 d-flex justify-content-center">
               <div class="col text-center">
-                <div id="stars" class="mt-5" v-if="selectedWord.score > 0">
+                <div id="stars" class="mt-5 py-3" v-if="selectedWord.score > 0">
                   <img v-for="n in selectedWord.score"
                   :src="require('@/assets/icons/star-solid.svg')"
                   :class="'star-' + n"
@@ -163,6 +165,7 @@
                   <button id="pr-next" class="p-4 pr-btn-control cursor-pointer btn-pill"
                   @click="selectNextWord">NEXT LEVEL</button>
                 </div>
+              
               </div>
             </div>
           </div>
@@ -467,6 +470,12 @@ export default {
     };
   },
   methods: {
+    onLoadedVideoMetadata: function(e) {
+      let player = e.target;
+      player.width = player.clientWidth;
+      player.height = player.clientHeight;
+    },
+
     deselectAllWords: function () {
       for (let level of this.levels) {
         for (let word of level.words) {
@@ -486,8 +495,6 @@ export default {
 
       this.showPlayVideo = true;
       this.isFastVideo = true;
-
-      this.showFeedbackWindow();
     },
 
     selectNextWord: function () {
@@ -511,8 +518,6 @@ export default {
           }
         }
       }
-
-      this.showFeedbackWindow();
     },
 
     retryLevel: function() {
@@ -592,7 +597,7 @@ export default {
           this.selectedWord.phoneticScore = result.data.scores;
           // this.selectNextWord();
 
-          console.log(result.data);
+          this.showFeedbackWindow();
         })
         .catch((error) => {
           console.log(error);
@@ -686,21 +691,21 @@ export default {
 .star-3 { transform: rotate(90deg); }
 
 #pr-retry {
-  background-color: #27D501;
-  border-color: #28cc03;
+  background-color: #1bace3;
+  border-color: #178dbb;
 }
 
 #pr-retry:hover {
-  background-color: #28cc03;
+  background-color: #1eb8f5;
 }
 
 #pr-next {
-  background-color: #EF0000;
-  border-color: #e00101;
+  background-color: #21ca20;
+  border-color: #1ca31c;
 }
 
 #pr-next:hover {
-  background-color: #e00101;
+  background-color: #24e424;
 }
 
 .pr-btn-control {
@@ -764,11 +769,11 @@ a {
 }
 
 .pr-success {
-  color: #04413c;
+  color: #09726a;
 }
 
 .pr-warning {
-  color: #f6ad08;
+  color: #f67c08;
 }
 
 .pr-failure {
