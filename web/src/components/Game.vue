@@ -250,6 +250,8 @@
 
 <script>
 import IdleJs from "idle-js";
+import { v4 as uuidv4 } from 'uuid';
+
 import PermissionModal from "./modals/PermissionModal.vue";
 import FeedbackModal from "./modals/FeedbackModal.vue";
 
@@ -477,7 +479,8 @@ export default {
       isFeedbackModalVisible: false,
       showPlayVideo: true,
       isFastVideo: true,
-      isVideoBuffering: true
+      isVideoBuffering: true,
+      uuid: '',
     };
   },
   methods: {
@@ -659,9 +662,24 @@ export default {
       }
     },
 
-    updateFeedback: function (data) {
-      console.log(data);
-      // TODO: send to server data + unique id (uuid)
+    updateFeedback: function (type, value) {
+      console.log(type);
+      console.log(value);
+      
+      let data = {
+        id: this.uuid,
+        field: type,
+        value
+      }
+
+      this.axios
+        .post("http://localhost:8000/feedback", data)
+        .then((result) => {
+          console.log(result);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
     },
 
     playVideo: function (type) {
@@ -693,6 +711,8 @@ export default {
     console.log("created");
     this.canSave = false;
     this.showPermissionsModal();
+
+    this.uuid = uuidv4();
   },
   mounted: function () {
     this.idle = new IdleJs({

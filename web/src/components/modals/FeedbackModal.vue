@@ -30,6 +30,7 @@
                 :country="feedback.country"
                 :usei18n="false"
                 :countryName:="true"
+                @input="onClickCountryName"
               />
             </div>
           </div>
@@ -166,7 +167,7 @@ export default {
         rateExperience: 0,
         ratePrediction: 0,
         rateFun: 0,
-        rateEaseOfUse: 0,
+        // rateEaseOfUse: 0,
         ratePlayMore: 0,
       },
     };
@@ -181,23 +182,27 @@ export default {
     },
     onClickAge: function (age) {
       this.feedback.age = age;
-      this.$emit("update", this.feedback);
+      this.$emit("update", "age", age);
+    },
+    onClickCountryName: function (event) {
+      this.feedback.country = event.target.value;
+      this.$emit("update", "country", event.target.value);
     },
     onGameExperience: function (rating) {
       this.feedback.rateExperience = rating;
-      this.$emit("update", this.feedback);
+      this.$emit("update", "rateExperience", rating);
     },
     onGameFun: function (rating) {
       this.feedback.rateFun = rating;
-      this.$emit("update", this.feedback);
+      this.$emit("update", "rateFun", rating);
     },
     onGameFair: function (rating) {
       this.feedback.ratePrediction = rating;
-      this.$emit("update", this.feedback);
+      this.$emit("update", "ratePrediction", rating);
     },
     onGamePlayMore: function (rating) {
       this.feedback.ratePlayMore = rating;
-      this.$emit("update", this.feedback);
+      this.$emit("update", "ratePlay", rating);
     },
   },
 };
