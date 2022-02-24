@@ -73,7 +73,7 @@
                     {{item}}
                     </span>
                 </div>
-                <div class="">
+                <div class="mt-3">
                   <!-- word en -->
                   <span class="pr-subtitle">{{ selectedWord.wordEn }} - </span>
                   <!-- definition -->
@@ -81,7 +81,8 @@
                 </div>
               </div>
               <div class="col-8 mt-4 mb-2 d-flex align-items-center" style="min-height: 550px">
-                <div class="">
+                <!-- videos -->
+                <div :class="{'d-none': isVideoBuffering}">
                   <div
                     id="pr-play-video"
                     class="cursor-pointer"
@@ -100,13 +101,15 @@
                   <video preload="auto" :class="{'d-none': !isFastVideo}" :key="'fast' + selectedWord.vueId"
                     ref="prVideoFast" class="pr-video"
                     :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-fast.mp4`)"
-                    @loadedmetadata="onLoadedVideoMetadata" @unload="onLoadedVideoMetadata">
+                    @loadedmetadata="onLoadedVideoMetadata">
                   </video>
                   <video preload="auto" :class="{'d-none': isFastVideo}" :key="'slow' + selectedWord.vueId"
                     ref="prVideoSlow" class="pr-video"
                     :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-slow.mp4`)"
-                    @loadedmetadata="onLoadedVideoMetadata" @unload="onLoadedVideoMetadata">
+                    >
                   </video>
+                  
+                  <!-- slow button -->
                   <div class="d-flex justify-content-center">
                     <button class="align-center btn pr-btn-outline" v-on:click="slowVideo">
                       <img
@@ -121,8 +124,13 @@
                   </div>
                   
                 </div>
+                <!-- loading gif -->
+                <div :class="{'d-none': !isVideoBuffering}" class="lds-roller mx-auto">
+                  <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+                </div>
               </div>
             </div>
+            <!-- results -->
             <div v-else class="row pr-container-paper-1 m-0 d-flex justify-content-center">
               <div class="col text-center">
                 <div id="stars" class="mt-5 py-3" v-if="selectedWord.score > 0">
@@ -211,6 +219,7 @@
             </div>
           </div>
         </div>
+        <!-- character -->
         <div class="col-2 position-relative" id="pr-character">
           <img
             class="pr-girl"
@@ -243,6 +252,7 @@
 import IdleJs from "idle-js";
 import PermissionModal from "./modals/PermissionModal.vue";
 import FeedbackModal from "./modals/FeedbackModal.vue";
+
 
 export default {
   name: "Game",
@@ -308,7 +318,7 @@ export default {
               definition:
                 "A person with whom one has a bond of mutual affection.",
               selected: false,
-              phonetic: ["p", "r", "i'", "e.", "t", "e", "n"],
+              phonetic: ["p", "r", "i", "i'", "e.", "t", "e", "n"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0],
               phonemes: ["p", "r", "i", "j", "e", "t", "e", "n"],
               score: 0,
@@ -467,6 +477,7 @@ export default {
       isFeedbackModalVisible: false,
       showPlayVideo: true,
       isFastVideo: true,
+      isVideoBuffering: true
     };
   },
   methods: {
@@ -474,6 +485,8 @@ export default {
       let player = e.target;
       player.width = player.clientWidth;
       player.height = player.clientHeight;
+
+      this.isVideoBuffering = false;
     },
 
     deselectAllWords: function () {
@@ -495,6 +508,7 @@ export default {
 
       this.showPlayVideo = true;
       this.isFastVideo = true;
+      this.isVideoBuffering = true;
     },
 
     selectNextWord: function () {
@@ -512,6 +526,7 @@ export default {
 
               this.showPlayVideo = true;
               this.isFastVideo = true;
+              this.isVideoBuffering = true;
 
               break;
             }
@@ -877,6 +892,92 @@ video {
     background-repeat: no-repeat;
     background-size: contain;
     background-position: center;
+}
+
+/* spinner */
+.lds-roller {
+  display: inline-block;
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+.lds-roller div {
+  animation: lds-roller 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  transform-origin: 40px 40px;
+}
+.lds-roller div:after {
+  content: " ";
+  display: block;
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #04413c;
+  margin: -4px 0 0 -4px;
+}
+.lds-roller div:nth-child(1) {
+  animation-delay: -0.036s;
+}
+.lds-roller div:nth-child(1):after {
+  top: 63px;
+  left: 63px;
+}
+.lds-roller div:nth-child(2) {
+  animation-delay: -0.072s;
+}
+.lds-roller div:nth-child(2):after {
+  top: 68px;
+  left: 56px;
+}
+.lds-roller div:nth-child(3) {
+  animation-delay: -0.108s;
+}
+.lds-roller div:nth-child(3):after {
+  top: 71px;
+  left: 48px;
+}
+.lds-roller div:nth-child(4) {
+  animation-delay: -0.144s;
+}
+.lds-roller div:nth-child(4):after {
+  top: 72px;
+  left: 40px;
+}
+.lds-roller div:nth-child(5) {
+  animation-delay: -0.18s;
+}
+.lds-roller div:nth-child(5):after {
+  top: 71px;
+  left: 32px;
+}
+.lds-roller div:nth-child(6) {
+  animation-delay: -0.216s;
+}
+.lds-roller div:nth-child(6):after {
+  top: 68px;
+  left: 24px;
+}
+.lds-roller div:nth-child(7) {
+  animation-delay: -0.252s;
+}
+.lds-roller div:nth-child(7):after {
+  top: 63px;
+  left: 17px;
+}
+.lds-roller div:nth-child(8) {
+  animation-delay: -0.288s;
+}
+.lds-roller div:nth-child(8):after {
+  top: 56px;
+  left: 12px;
+}
+@keyframes lds-roller {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 </style>

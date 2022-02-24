@@ -37,7 +37,6 @@ body {
   background-repeat: no-repeat;
   background-size: contain;
   background-color: #205220;
-  /* background-position-y: 100px; */
   overflow: hidden;
   min-height: 100%;
 }
