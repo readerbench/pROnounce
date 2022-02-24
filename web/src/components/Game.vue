@@ -155,6 +155,7 @@
                   />
                 </div>
                 <h2 id="pr-victory" class="pr-phonetic-large">VICTORY</h2>
+                <h3 class="pr-text-dark pr-title m-0">{{selectedWord.wordRo.toLowerCase()}}</h3>
                 <!-- phonetic -->
                 <div class="">
                   <span v-for="(item, index) in selectedWord.phonetic" :key="selectedWord.vueId + index" class="pr-phonetic-large pr-text-dark m-0 me-3"
@@ -229,6 +230,14 @@
         </div>
       </div>
     </div>
+
+    <footer class="footer py-3">
+      <div class="d-flex justify-content-between mx-5">
+        <span class="my-auto" style="font-size: 1.2rem">Big thanks to <i>Mihaela Ursan</i> for the design <span class="text-danger ms-1">&#10084;</span></span>
+        <button class="btn btn-light btn-lg btn-wiggle" @click="isFeedbackModalVisible = true;">Give us feedback</button>
+        
+      </div>
+    </footer>
 
     <permission-modal
       :class="{
@@ -921,10 +930,20 @@ video {
 }
 
 #stars {
-    background-image: url(../assets/background/ribbon.png);
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
+  background-image: url(../assets/background/ribbon.png);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+}
+
+.footer {
+  color: white;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  /* height: 60px; */
+  /* line-height: 60px; */
+  background-color: #205220;
 }
 
 /* spinner */
@@ -1012,5 +1031,34 @@ video {
     transform: rotate(360deg);
   }
 }
+
+/* feedback button */
+.btn-wiggle {
+  animation: 2s wiggle ease infinite;
+}
+
+@keyframes wiggle {
+  0% {
+    transform: rotate(-1deg);
+    box-shadow: 0 2px 2px rgba(0,0,0,.2);
+  }
+  20% {
+    transform: rotate(5deg);
+  }
+  40% {
+    transform: rotate(-5deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  90% {
+    transform: rotate(-1deg);
+  }
+  100% {
+    transform: rotate(0);
+    box-shadow: 0 2px 2px rgba(0,0,0,.2);
+  }
+}
+
 
 </style>
