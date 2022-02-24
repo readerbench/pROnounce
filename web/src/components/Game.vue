@@ -58,7 +58,7 @@
           <div class="row pr-container-dark p-2 m-0 mx-4">
             <!-- content -->
             <div v-if="selectedWord.score == 0" class="row pr-container-paper-1 m-0">
-              <div class="col-4 text-center mt-3">
+              <div class="col-4 text-center mt-3 align-self-center">
                 <div>
                   <!-- word -->
                   <h3 class="pr-text-dark pr-title m-0">{{selectedWord.wordRo}}</h3>
@@ -97,23 +97,13 @@
                       }"
                     />
                   </div>
-                  <video :class="{'d-none': !isFastVideo}" :key="'fast' + selectedWord.vueId" ref="prVideoFast" class="pr-video">
-                    <source
-                      type="video/mp4"
-                      :key="selectedWord.vueId"
-                      :src="
-                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-fast.mp4`)
-                      "
-                    />
+                  <video preload="auto" :class="{'d-none': !isFastVideo}" :key="'fast' + selectedWord.vueId"
+                    ref="prVideoFast" class="pr-video"
+                    :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-fast.mp4`)">
                   </video>
-                  <video :class="{'d-none': isFastVideo}" :key="'slow' + selectedWord.vueId" ref="prVideoSlow" class="pr-video">
-                    <source
-                      type="video/mp4"
-                      :key="selectedWord.vueId"
-                      :src="
-                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-slow.mp4`)
-                      "
-                    />
+                  <video preload="auto" :class="{'d-none': isFastVideo}" :key="'slow' + selectedWord.vueId"
+                    ref="prVideoSlow" class="pr-video"
+                    :src="require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-slow.mp4`)">
                   </video>
                   <div class="d-flex justify-content-center">
                     <button class="align-center btn pr-btn-outline" v-on:click="slowVideo">
@@ -157,7 +147,7 @@
                 <h2 id="pr-victory" class="pr-phonetic-large">VICTORY</h2>
                 <!-- phonetic -->
                 <div class="">
-                  <span v-for="(item, index) in selectedWord.phonetic" :key="item" class="pr-phonetic-large pr-text-dark m-0 me-3"
+                  <span v-for="(item, index) in selectedWord.phonetic" :key="selectedWord.vueId + index" class="pr-phonetic-large pr-text-dark m-0 me-3"
                   :class="{
                     'pr-success': selectedWord.phoneticScore[index] == 3,
                     'pr-warning': selectedWord.phoneticScore[index] == 2,
@@ -168,30 +158,10 @@
                   </span>
                 </div>
                 <div class="d-flex justify-content-center mb-5 mt-5">
-                  <div id="pr-retry" class="p-4 me-3 cursor-pointer pr-btn-control rounded-circle"
-                  @click="retryLevel">
-                    <img
-                      :src="require('@/assets/icons/retry-solid.svg')"
-                      key="record"
-                      :style="{
-                        width: '10vh',
-                        height: '10vh',
-                      }"
-                      class="mx-auto my-auto"
-                    />
-                  </div>
-                  <div id="pr-next" class="p-4 pr-btn-control cursor-pointer rounded-circle"
-                  @click="selectNextWord">
-                    <img
-                      :src="require('@/assets/icons/play-solid.svg')"
-                      key="record"
-                      :style="{
-                        width: '10vh',
-                        height: '10vh',
-                      }"
-                      class="mx-auto my-auto"
-                    />
-                  </div>
+                  <button id="pr-retry" class="p-4 me-3 cursor-pointer pr-btn-control btn-pill"
+                    @click="retryLevel">RESTART</button>
+                  <button id="pr-next" class="p-4 pr-btn-control cursor-pointer btn-pill"
+                  @click="selectNextWord">NEXT LEVEL</button>
                 </div>
               </div>
             </div>
@@ -620,7 +590,7 @@ export default {
           
           this.selectedWord.score = Math.round(result.data.scores.reduce((partial, current) => partial + current, 0) / result.data.scores.length);
           this.selectedWord.phoneticScore = result.data.scores;
-          this.selectNextWord();
+          // this.selectNextWord();
 
           console.log(result.data);
         })
@@ -695,7 +665,7 @@ export default {
   },
   mounted: function () {
     this.idle = new IdleJs({
-      idle: 60000, // 10 minutes
+      idle: 600000, // 10 minutes
       onIdle: this.onUserIdle,
       onActive: this.onUserActive,
     });
@@ -716,27 +686,25 @@ export default {
 .star-3 { transform: rotate(90deg); }
 
 #pr-retry {
-  background-color: #498e26;
-  border-color: #35691b;
+  background-color: #27D501;
+  border-color: #28cc03;
 }
 
 #pr-retry:hover {
-  background-color: #407e22;
-  border-color: #2c5716;
+  background-color: #28cc03;
 }
 
 #pr-next {
-  background-color: #41a6a2;
-  border-color: #348885;
+  background-color: #EF0000;
+  border-color: #e00101;
 }
 
 #pr-next:hover {
-  background-color: #3b9794;
-  border-color: #317e7b;
+  background-color: #e00101;
 }
 
 .pr-btn-control {
-  font-size: 4rem;
+  font-size: 3rem;
   color: white;
   border-radius: 15px;
   padding: 1rem;
@@ -890,7 +858,20 @@ a {
   font-weight: bold;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #db2226;
+  color: #f21b00;
+}
+
+video {
+  /* override other styles to make responsive */
+  width: 100%    !important;
+  height: auto   !important;
+}
+
+#stars {
+    background-image: url(../assets/background/ribbon.png);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
 }
 
 </style>
