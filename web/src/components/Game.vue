@@ -606,6 +606,7 @@ export default {
       formData.append("file", blob, `file.${extension}`);
       formData.append("phonemes", this.selectedWord.phonemes);
       formData.append("save", this.canSave);
+      formData.append("id", this.uuid);
 
       this.axios
         .post("http://localhost:8000/decode", formData)
