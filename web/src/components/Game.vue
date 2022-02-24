@@ -2,7 +2,7 @@
   <div>
     <div>
       <div class="row d-flex justify-content-evenly" id="header">
-        <div class="col-2" id="logo">
+        <div class="col-2 text-center" id="logo">
           <img
             class="pr-logo"
             src="../assets/background/logo-flat-1.png"
@@ -97,20 +97,21 @@
                       }"
                     />
                   </div>
-                  <video :class="{'d-none': !isFastVideo}" ref="prVideoFast" class="pr-video">
+                  <video :class="{'d-none': !isFastVideo}" :key="'fast' + selectedWord.vueId" ref="prVideoFast" class="pr-video">
                     <source
                       type="video/mp4"
-                      :key="selectedWord.wordEn"
+                      :key="selectedWord.vueId"
                       :src="
-                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/video-fast.mp4`)
+                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-fast.mp4`)
                       "
                     />
                   </video>
-                  <video :class="{'d-none': isFastVideo}" ref="prVideoSlow" class="pr-video">
+                  <video :class="{'d-none': isFastVideo}" :key="'slow' + selectedWord.vueId" ref="prVideoSlow" class="pr-video">
                     <source
                       type="video/mp4"
+                      :key="selectedWord.vueId"
                       :src="
-                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/video-slow.mp4`)
+                        require(`@/assets/images/${selectedWord.wordEn.toLowerCase()}/${selectedWord.wordEn.toLowerCase()}-slow.mp4`)
                       "
                     />
                   </video>
@@ -512,6 +513,10 @@ export default {
       // save the current word
       this.selectedWord = currentWord;
       this.selectedWord.vueId = Math.random();
+
+      this.showPlayVideo = true;
+      this.isFastVideo = true;
+
       this.showFeedbackWindow();
     },
 
@@ -527,6 +532,10 @@ export default {
               word.selected = true;
               this.selectedWord = word;
               this.selectedWord.vueId = Math.random();
+
+              this.showPlayVideo = true;
+              this.isFastVideo = true;
+
               break;
             }
           }
