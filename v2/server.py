@@ -1,6 +1,9 @@
+import csv
+from datetime import datetime
 from io import BytesIO
 import logging
 import os
+from shutil import copy
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
@@ -37,7 +40,7 @@ def set_logger():
 
 ap = AudioProcessor()
 model = build_model(128, len(phoneme_symbols) + 1, cell_size=256, hidden_size=128)
-    # model.load_weights("C:\\Users\\stefan.ruseti\\Nextcloud\\Projects\\Pronounce\\models\\transformer.186-0.021")
+# model.load_weights("C:\\Users\\stefan.ruseti\\Nextcloud\\Projects\\Pronounce\\models\\transformer-full_en")
 model.load_weights("../dataset/models/transformer.182-0.021")
     
 @app.route("/decode", methods=["POST", "OPTIONS"])
@@ -57,8 +60,15 @@ def decode():
         subprocess.run(["ffmpeg", "-y", "-i", f.name, "-ar", "16000", "-ac", "1", "-f", "wav", wav_f.name])
         os.remove(f.name)
         spectrogram = ap(wav_f.name)
+        phonemes = request.form["phonemes"].split(",")
+        if request.form["save"] == "true":
+            user_id = request.form["id"]
+            folder = f"../dataset/recordings/{user_id}"
+            os.makedirs(folder, exist_ok=True)
+            now = datetime.now()
+            copy(wav_f.name, os.path.join(folder, f"{''.join(phonemes)}-{now.hour}{now.minute}.wav"))
         os.remove(wav_f.name)
-        target = ["<ro_RO>"] + request.form["phonemes"].split(",") + ["<end>"]
+        target = ["<ro_RO>"] + phonemes + ["<end>"]
         target = np.array([phoneme_index[f] for f in target])
         scores = predict(model, spectrogram, target)
         result = {
@@ -66,7 +76,22 @@ def decode():
         }
         return generate_response(jsonify(result))
     else:
-        return 200
+        return generate_response(jsonify({}))
+
+@app.route("/feedback", methods=["POST", "OPTIONS"])
+def save_feedback():
+    if request.method == 'POST':
+        user_id = request.json["id"]
+        field = request.json["field"]
+        value = request.json["value"]
+        today = datetime.now()
+        filename = f"../dataset/feedbacks/{today.day}-{today.month}.csv"
+        with open(filename, "at") as f:
+            writer = csv.writer(f)
+            writer.writerow([user_id, field, value])
+        return generate_response(jsonify({"success": True}))
+    else:
+        return generate_response(jsonify({}))
 
 if __name__ == '__main__':
     set_logger()
