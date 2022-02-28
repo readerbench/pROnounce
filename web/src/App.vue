@@ -35,7 +35,7 @@ body {
   background-image: url("./assets/background/background.png");
   background-position: center center;
   background-repeat: no-repeat;
-  background-size: contain;
+  background-size: cover;
   background-color: #205220;
   overflow: hidden;
   min-height: 100%;

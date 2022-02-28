@@ -14,7 +14,7 @@
           src="../assets/background/wood-header-1.png"
           alt="logo image"
         />
-        <span class="pr-text-shadow text-white position-absolute" style="font-size: 6vh; top: 50%; left: 10%;">
+        <span class="pr-text-shadow text-white position-absolute" style="font-size: 6vh; top: 50%; left: 5%;">
           Explore the Romanian Language
         </span>
       </div>

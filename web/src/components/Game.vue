@@ -26,11 +26,12 @@
                   <div
                     class="cursor-pointer text-center"
                     v-for="word of level.words"
-                    :key="word.wordRo"
+                    :key="word.id"
                   >
                     <span
                       class="pr-font-big p-0"
                       :class="{
+                        'pr-selected' : word.selected,
                         'pr-success': word.score == 3,
                         'pr-warning': word.score == 2,
                         'pr-failure': word.score == 1,
@@ -80,7 +81,7 @@
                   <span class="pr-subtitle">{{ selectedWord.definition }}</span>
                 </div>
               </div>
-              <div class="col-8 mt-4 mb-2 d-flex align-items-center" style="min-height: 550px">
+              <div class="col-8 mt-4 mb-2 d-flex align-items-center" style="min-height: 400px">
                 <!-- videos -->
                 <div :class="{'d-none': isVideoBuffering}">
                   <div
@@ -171,7 +172,7 @@
                 <div class="d-flex justify-content-center mb-5 mt-5">
                   <button id="pr-retry" class="p-4 me-3 cursor-pointer pr-btn-control btn-pill"
                     @click="retryLevel">RESTART</button>
-                  <button id="pr-next" class="p-4 pr-btn-control cursor-pointer btn-pill"
+                  <button v-if="selectedWord.id !== 15" id="pr-next" class="p-4 pr-btn-control cursor-pointer btn-pill"
                   @click="selectNextWord">NEXT LEVEL</button>
                 </div>
               
@@ -235,7 +236,6 @@
       <div class="d-flex justify-content-between mx-5">
         <span class="my-auto" style="font-size: 1.2rem">Big thanks to <i>Mihaela Ursan</i> for the design <span class="text-danger ms-1">&#10084;</span></span>
         <button class="btn btn-light btn-lg btn-wiggle" @click="isFeedbackModalVisible = true;">Give us feedback</button>
-        
       </div>
     </footer>
 
@@ -282,7 +282,7 @@ export default {
               id: 1,
               wordRo: "Salut",
               wordEn: "Hello",
-              definition: "Used as a greeting.",
+              definition: "Used when meeting or greeting someone.",
               phonetic: ["s", "aˈ", "l", "u", "t"],
               phonemes: ["s", "a", "l", "u", "t"],
               phoneticScore: [0, 0, 0, 0, 0],
@@ -293,7 +293,7 @@ export default {
               id: 2,
               wordRo: "Mulțumesc",
               wordEn: "Thanks",
-              definition: "An expression of gratitude.",
+              definition: "Used to tell someone that you are grateful because they have given you something or done something for you.",
               selected: false,
               phonetic: ["m", "u", "l.", "ʦ", "uˈ", "m", "e", "s", "k"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -304,7 +304,7 @@ export default {
               id: 3,
               wordRo: "Amuzant",
               wordEn: "Funny",
-              definition: "Causing laughter or amusement.",
+              definition: "The ability to be amused by something seen, heard, or thought about, sometimes causing you to smile or laugh.",
               selected: false,
               phonetic: ["a.", "m", "u'", "z", "a", "n", "t"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0],
@@ -315,7 +315,7 @@ export default {
               id: 4,
               wordRo: "Carte",
               wordEn: "Book",
-              definition: "A written or printed work consisting of pages.",
+              definition: "A written text that can be published in printed or electronic form.",
               selected: false,
               phonetic: ["ˈk", "a", "r.", "t", "e"],
               phoneticScore: [0, 0, 0, 0, 0],
@@ -346,7 +346,7 @@ export default {
               wordRo: "Melc",
               wordEn: "Snail",
               definition:
-                "A mollusc with a single spiral shell into which the whole body can be withdrawn.",
+                "A small creature with a soft, wet body and a round shell, that moves very slowly and often eats garden plants.",
               selected: false,
               phonetic: ["m", "e", "l", "k"],
               phoneticScore: [0, 0, 0, 0],
@@ -370,7 +370,7 @@ export default {
               wordRo: "Izvor",
               wordEn: "Spring",
               definition:
-                "Move or jump suddenly or rapidly upwards or forwards.",
+                "A place where water naturally flows out from the ground.",
               selected: false,
               phonetic: ["i", "z'", "v", "o", "r"],
               phoneticScore: [0, 0, 0, 0, 0],
@@ -393,7 +393,7 @@ export default {
               id: 10,
               wordRo: "Limpede",
               wordEn: "Clear",
-              definition: "Easy to perceive, understand, or interpret.",
+              definition: "Pure or easy to see through, with no marks or areas that are less transparent.",
               selected: false,
               phonetic: ["'l", "i", "m.", "p", "e.", "d", "e"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0],
@@ -411,7 +411,7 @@ export default {
               id: 11,
               wordRo: "Peștișor",
               wordEn: "Small fish",
-              definition: "",
+              definition: "A small animal that lives in water, is covered with scales, and breathes by taking water in through its mouth.",
               selected: false,
               phonetic: ["p", "e", "ʃ.", "t", "i'", "ʃ", "o", "r"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0],
@@ -422,7 +422,7 @@ export default {
               id: 12,
               wordRo: "Prăjitură",
               wordEn: "Cake",
-              definition: "An item of soft sweet food.",
+              definition: "An item of soft sweet food made from flour, eggs, fat, and sugar mixed together and baked.",
               selected: false,
               phonetic: ["p", "r", "ə.", "ʒ", "i'", "t", "u.", "r", "ə"],
               phoneticScore: [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -433,7 +433,7 @@ export default {
               id: 13,
               wordRo: "Pârâu",
               wordEn: "Stream",
-              definition: "A small, narrow river.",
+              definition: "Water that flows naturally along a fixed route formed by a channel cut into rock or ground, usually at ground level.",
               selected: false,
               phonetic: ["p", "ɨˈ", "r", "ɨ", "w"],
               phoneticScore: [0, 0, 0, 0, 0],
@@ -471,7 +471,7 @@ export default {
         vueId: 100,
         wordRo: "Salut",
         wordEn: "Hello",
-        definition: "Used as a greeting.",
+        definition: "Used when meeting or greeting someone.",
         selected: true,
         phonetic: ["s", "aˈ", "l", "u", "t"],
         phoneticScore: [0, 0, 0, 0, 0],
@@ -567,6 +567,8 @@ export default {
       }
 
       this.levels[0].words[0].selected = true;
+      this.selectWord(this.levels[0].words[0]);
+
     },
 
     startRecord: function () {
@@ -636,7 +638,9 @@ export default {
           this.selectedWord.phoneticScore = result.data.scores;
           // this.selectNextWord();
 
-          setTimeout(this.showFeedbackWindow, 4000)
+          if (this.selectedWord.id == 15) {
+            setTimeout(this.showFeedbackWindow, 4000);
+          }
           // this.showFeedbackWindow();
         })
         .catch((error) => {
@@ -879,9 +883,9 @@ a {
 
 #pr-play-video {
   display: block;
-  left: 56%;
+  left: 55%;
   position: absolute;
-  top: 37%;
+  top: 35%;
   z-index: 10;
   color: white;
 }
@@ -941,9 +945,7 @@ video {
   position: absolute;
   bottom: 0;
   width: 100%;
-  /* height: 60px; */
-  /* line-height: 60px; */
-  background-color: #205220;
+  background-color: transparent;
 }
 
 /* spinner */
