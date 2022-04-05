@@ -620,7 +620,7 @@ export default {
       formData.append("id", this.uuid);
 
       this.axios
-        .post("http://localhost:8000/decode", formData)
+        .post("https://pronounce.readerbench.com/api/decode", formData)
         .then((result) => {
           
           if (this.selectedWord.wordRo === "Prieten") { //TODO: fix in backend
@@ -688,7 +688,7 @@ export default {
       }
 
       this.axios
-        .post("http://localhost:8000/feedback", data)
+        .post("https://pronounce.readerbench.com/api/feedback", data)
         .then((result) => {
           console.log(result);
         })
